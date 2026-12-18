@@ -1,0 +1,58 @@
+/* g:panorama/styles/showcase/dashboard_page_showcase */
+.SSBModButton,
+.GuideButton {
+  border-radius: 5px;
+  margin-right: 5px;
+  padding: 3px 6px;
+  transition-duration: 0.2s;
+  transition-property: background-color;
+}
+
+.DOTABUFF {
+  background-color: #a82a12;
+}
+
+.DOTABUFFexternal {
+  background-color: #5f160a;
+}
+
+.OPENDOTA {
+  background-color: #1463a8;
+}
+
+.OPENDOTAexternal {
+  background-color: #0b3a64;
+}
+
+.STRATZ {
+  background-color: #201553;
+}
+
+.STRATZexternal {
+  background-color: #120c30;
+}
+
+.D2PT {
+  background-color: #1d6b4f;
+}
+
+.SSBModButton Label,
+.GuideButton Label {
+  font-size: 13px;
+  color: #ffffff;
+  vertical-align: center;
+  horizontal-align: center;
+  text-align: center;
+}
+
+/* g:panorama/styles/dashboard_page_post_game */
+#MatchID {
+  margin-right: 4px;
+}
+
+/* g:panorama/styles/hud/dota_hud_shop */
+.GuideButtonContainer {
+  flow-children: right;
+  horizontal-align: right;
+  margin-bottom: 6px;
+}

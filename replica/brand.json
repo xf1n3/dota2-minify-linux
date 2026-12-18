@@ -1,0 +1,12 @@
+{
+  "name": "dota2-minify-linux",
+  "avoid": ["Egezenn/dota2-minify", "egezenn.github.io/dota2-minify", "BuyMeACoffee", "dota2minify"],
+  "domains": ["egezenn.github.io"],
+  "colors": ["#ffd55e", "#121212"],
+  "notes": "Project name dota2-minify-linux is user-mandated and contains 'dota2-minify'. Upstream GitHub URLs remain only for GPL attribution, the optional asset-pack fallback mirror and credits. No original logo, CSS, screenshots, previews or UI copy are shipped.",
+  "palette": {
+    "light": {"bg": "#f4f5fa", "surface": "#ffffff", "border": "#d3d8e8", "border-input": "#7d86a4", "text": "#151929", "text-muted": "#5d6580", "accent": "#5238d6", "on-accent": "#ffffff", "danger": "#b42318", "success": "#157347"},
+    "dark": {"bg": "#0e1017", "surface": "#161925", "border": "#2c3247", "border-input": "#646f94", "text": "#edf0fa", "text-muted": "#8f98b5", "accent": "#9a8cff", "on-accent": "#10121b", "danger": "#ff7b72", "success": "#62d394", "highlight": "#4fd6e8"}
+  },
+  "contrast": {"tool": "replica-design/contrast.py", "pairs": 9, "failing": 0}
+}

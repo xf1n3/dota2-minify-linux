@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Launcher for running dota2-minify-linux straight from a git checkout.
+set -euo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+for VENV in "$HERE/.venv" "$HERE/venv"; do
+  if [ -x "$VENV/bin/python" ] && "$VENV/bin/python" -c "import typer, vdf, psutil, requests, defusedxml" >/dev/null 2>&1; then
+    exec env PYTHONPATH="$HERE${PYTHONPATH:+:$PYTHONPATH}" "$VENV/bin/python" -m minify_linux "$@"
+  fi
+done
+
+if [ -x "$HERE/.venv/bin/dota2-minify-linux" ]; then
+  exec "$HERE/.venv/bin/dota2-minify-linux" "$@"
+fi
+
+if command -v uv >/dev/null 2>&1 && [ -f "$HERE/pyproject.toml" ]; then
+  exec uv run --quiet --project "$HERE" dota2-minify-linux "$@"
+fi
+
+exec env PYTHONPATH="$HERE${PYTHONPATH:+:$PYTHONPATH}" python3 -m minify_linux "$@"

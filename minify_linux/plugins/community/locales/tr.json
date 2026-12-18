@@ -1,0 +1,21 @@
+{
+  "community_title": "Topluluk",
+  "community_subtitle": "Topluluk dizininde yayınlanan modlar, temalar ve eklentiler",
+  "community_search_placeholder": "Paket ara...",
+  "community_button_refresh": "Yenile",
+  "community_button_loading": "Yükleniyor...",
+  "community_filter_all": "Tümü",
+  "community_filter_mods": "Modlar",
+  "community_filter_themes": "Temalar",
+  "community_filter_plugins": "Eklentiler",
+  "community_loading_packages": "Topluluk paketleri yükleniyor...",
+  "community_no_packages": "Paket bulunamadı.",
+  "community_button_install": "Kur",
+  "community_button_update": "Güncelle",
+  "community_button_uninstall": "Kaldır",
+  "community_button_details": "Ayrıntılar",
+  "community_button_close": "Kapat",
+  "community_type_mod": "Mod",
+  "community_type_theme": "Tema",
+  "community_type_plugin": "Eklenti"
+}

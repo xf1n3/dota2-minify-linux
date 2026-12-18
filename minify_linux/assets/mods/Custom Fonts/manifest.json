@@ -1,0 +1,16 @@
+{
+  "category": "fonts",
+  "settings": [
+    {
+      "key": "font_string",
+      "text": "System font name(s)",
+      "default": "Calibri",
+      "type": "inputbox"
+    },
+    {
+      "key": "select_font",
+      "text": "Choose custom font file",
+      "type": "button"
+    }
+  ]
+}

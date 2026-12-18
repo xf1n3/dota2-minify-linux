@@ -1,0 +1,189 @@
+"""Best-effort migrations from older Minify / dota2-minify-linux data layouts."""
+
+import os
+import re
+import shutil
+import subprocess
+
+from core import base, config, fs, log, mods_shared, output
+
+
+class Migrations:
+    def __init__(self):
+        for step in (
+            self._migrate_locale_config,
+            self._migrate_removed_post_patch_settings,
+            lambda: self._rename_file_in_mods("modcfg.json", "manifest.json"),
+            lambda: self._rename_file_in_mods("xml_mod.json", "xml.json"),
+            self._migrate_stale_rescomproot,
+            self._migrate_legacy_paks,
+            self._migrate_flatten_d2pfx_manifests,
+            self._migrate_outdated_s2v,
+        ):
+            try:
+                step()
+            except Exception:
+                log.write_warning("Migration step failed")
+
+    def _migrate_removed_post_patch_settings(self):
+        data = config.read_json_file(base.main_config_file_dir)
+        if not isinstance(data, dict):
+            return
+        removed = {"launch_dota_after_patch", "kill_self_after_patch"} & data.keys()
+        if not removed:
+            return
+        for key in removed:
+            data.pop(key)
+        config.write_json_file(base.main_config_file_dir, data)
+        output.add_text("Removed obsolete post-patch settings from configuration")
+
+    def _migrate_locale_config(self):
+        locale = config.get("output_locale")
+        path = config.get("output_path")
+        ui_locale = config.get("locale", "en")
+        if isinstance(ui_locale, str) and any(c.isupper() for c in ui_locale):
+            config.set("locale", "en")
+            log.write_warning(f"Migrated capitalized locale '{ui_locale}' to 'en'")
+        changed = False
+        if locale == "minify":
+            config.set("output_locale", "english")
+            changed = True
+        if isinstance(path, str) and "dota_minify" in path:
+            config.set("output_path", path.replace("dota_minify", "dota_dutch"))
+            changed = True
+        if changed:
+            log.write_warning("Migrated legacy 'minify' locale to 'english' (dutch fallback)")
+
+    def _rename_file_in_mods(self, src_name, dest_name):
+        if not os.path.exists(base.mods_dir):
+            return
+        for mod in os.listdir(base.mods_dir):
+            mod_path = os.path.join(base.mods_dir, mod)
+            if not os.path.isdir(mod_path) or mods_shared.is_ignored_folder(mod):
+                continue
+            src = os.path.join(mod_path, src_name)
+            dest = os.path.join(mod_path, dest_name)
+            if not os.path.exists(src):
+                continue
+            try:
+                if not os.path.exists(dest):
+                    fs.move_path(src, dest)
+                    output.add_text(f"Migrated {src_name} to {dest_name} in {mod}")
+                else:
+                    fs.remove_path(src)
+                    output.add_text(f"Removed redundant {src_name} in {mod} since {dest_name} exists")
+            except Exception as e:
+                log.write_warning(f"Failed to migrate {src_name} -> {dest_name} in {mod}: {e}")
+
+    def _migrate_stale_rescomproot(self):
+        smartprops_path = os.path.join(base.rescomp_override_dir, "game", "bin", "win64", "smartprops.dll")
+        if not os.path.exists(base.rescomp_override_dir) or os.path.exists(smartprops_path):
+            return
+        from core import constants, utils
+
+        states = utils.read_states()
+        if states.get("stale_rescomproot_migrated"):
+            return
+        try:
+            fs.remove_path(base.rescomp_override_dir)
+            output.add_text("Removed outdated Workshop Tools installation (missing smartprops.dll)")
+        except Exception as e:
+            log.write_warning(f"Failed to remove outdated Workshop Tools installation: {e}")
+            return
+        if all(os.path.exists(path) for path in constants.dota_tools_paths):
+            import helper
+
+            helper.extract_workshop_tools()
+        constants.recalc_rescomp_dirs()
+        utils.write_states("stale_rescomproot_migrated", True)
+
+    def _migrate_legacy_paks(self):
+        from core import constants, utils
+        from patch import vpk_utils
+
+        states = utils.read_states()
+        if states.get("legacy_paks_migrated"):
+            return
+        target_dir = config.get("output_path", constants.minify_default_dota_pak_output_path)
+        if isinstance(target_dir, str) and os.path.isdir(target_dir):
+            for item in ("pak65_dir.vpk", "pak67_dir.vpk"):
+                pak_path = os.path.join(target_dir, item)
+                if os.path.isfile(pak_path) and vpk_utils.is_minify_pak(pak_path):
+                    try:
+                        fs.remove_path(pak_path)
+                        output.add_text(f"Migrated and removed legacy Minify pak: {pak_path}")
+                    except Exception as e:
+                        log.write_warning(f"Failed to remove legacy pak {pak_path}: {e}")
+        utils.write_states("legacy_paks_migrated", True)
+
+    def _migrate_flatten_d2pfx_manifests(self):
+        if not os.path.exists(base.mods_dir):
+            return
+        for mod in os.listdir(base.mods_dir):
+            mod_path = os.path.join(base.mods_dir, mod)
+            if not os.path.isdir(mod_path) or mods_shared.is_ignored_folder(mod):
+                continue
+            manifest_path = os.path.join(mod_path, "manifest.json")
+            if not os.path.isfile(manifest_path):
+                continue
+            try:
+                manifest = config.read_json_file(manifest_path)
+                if not isinstance(manifest, dict) or not isinstance(manifest.get("browser"), dict):
+                    continue
+                browser_info = manifest["browser"]
+                if browser_info.get("browser") != "d2pfx":
+                    continue
+                raw_tags = browser_info.get("tags")
+                if isinstance(raw_tags, dict):
+                    tags = [k for k, v in raw_tags.items() if v]
+                elif isinstance(raw_tags, list):
+                    tags = raw_tags
+                elif raw_tags is None:
+                    tags = []
+                else:
+                    tags = [str(raw_tags)]
+                new_manifest = {
+                    "browser": "d2pfx",
+                    "name": browser_info.get("name"),
+                    "category": browser_info.get("category"),
+                    "author": browser_info.get("author"),
+                    "sender": browser_info.get("sender"),
+                    "links": browser_info.get("links", []),
+                    "tags": tags,
+                    "version": browser_info.get("version"),
+                    "label": browser_info.get("label"),
+                }
+                for k, v in browser_info.items():
+                    new_manifest.setdefault(k, v)
+                for k, v in manifest.items():
+                    if k != "browser":
+                        new_manifest.setdefault(k, v)
+                config.write_json_file(manifest_path, new_manifest)
+                output.add_text(f"Flattened d2pfx manifest in {mod}")
+            except Exception as e:
+                log.write_warning(f"Failed to flatten d2pfx manifest in {mod}: {e}")
+
+    def _migrate_outdated_s2v(self):
+        from core import constants
+
+        s2v_path = shutil.which(constants.s2v_executable)
+        if not s2v_path:
+            candidate = constants.s2v_executable
+            if not os.path.isabs(candidate):
+                candidate = os.path.join(base.base_dir, candidate)
+            if os.path.isfile(candidate):
+                s2v_path = candidate
+        if not s2v_path or not os.path.isfile(s2v_path):
+            return
+        try:
+            res = subprocess.run([s2v_path, "--version"], capture_output=True, text=True, timeout=10)
+            match = re.search(r"Version:\s*(\d+)\.(\d+)(?:\.(\d+))?", (res.stdout or "") + (res.stderr or ""))
+            if not match:
+                return
+            major, minor, patch = (int(g) if g else 0 for g in match.groups())
+            if (major, minor, patch) >= (21, 1, 7798):
+                return
+            fs.remove_path(s2v_path)
+            output.add_text(f"Removed outdated Source2Viewer-CLI {major}.{minor}.{patch}; it will be re-downloaded")
+        except Exception as e:
+            log.write_warning(f"Failed to check Source2Viewer-CLI version: {e}")

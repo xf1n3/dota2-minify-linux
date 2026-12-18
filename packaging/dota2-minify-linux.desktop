@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=dota2-minify-linux
+Comment=Dota 2 mod patcher & toolkit for Arch Linux
+Exec=dota2-minify-linux
+Icon=dota2-minify-linux
+Terminal=false
+Categories=Game;Utility;
+Keywords=dota2;mods;vpk;patcher;minify;linux;
+StartupNotify=true

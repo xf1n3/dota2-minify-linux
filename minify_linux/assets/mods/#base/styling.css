@@ -1,0 +1,24 @@
+/* g:panorama/styles/dashboard_page_credits */
+#D2MLCredits {
+  flow-children: down;
+  horizontal-align: center;
+  width: 920px;
+  margin-bottom: 44px;
+}
+
+#D2MLCreditsTitle {
+  color: #ffffff;
+  font-size: 36px;
+  letter-spacing: 2px;
+  text-align: center;
+  text-transform: uppercase;
+  horizontal-align: center;
+}
+
+#D2MLCreditsLine,
+#D2MLCreditsLine2 {
+  color: #b8bfd8;
+  font-size: 22px;
+  text-align: center;
+  horizontal-align: center;
+}

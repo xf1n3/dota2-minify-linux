@@ -1,0 +1,16 @@
+#if:disable_courier_particles
+>>particles/econ/courier
+#endif
+>>particles/econ/items/effigies/status_fx_effigies
+>>particles/world_environmental_fx
+>>particles/world_outpost
+>>particles/world_fountain_of_life
+>>particles/radiant_fx
+>>particles/dire_fx
+>>particles/neutral_fx
+>>particles/world_creature_fx
+>>particles/base_static
+#if:disable_event_particles
+>>particles/events
+>>particles/prime
+#endif

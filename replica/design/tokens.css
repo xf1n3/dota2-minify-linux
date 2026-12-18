@@ -1,0 +1,43 @@
+/* Design tokens for dota2-minify-linux (generated from tokens.json, light theme).
+ * The application consumes these through the classic Minify theme contract:
+ * themes/light.css and themes/dark.css define the same names as CSS custom properties. */
+:root {
+  --color-bg: #f4f5fa;
+  --color-surface: #ffffff;
+  --color-border: #d3d8e8;
+  --color-border-input: #6f7896;
+  --color-text: #151929;
+  --color-text-muted: #5d6580;
+  --color-accent: #5238d6;
+  --color-on-accent: #ffffff;
+  --color-danger: #b42318;
+  --color-success: #157347;
+
+  --font-sans: "Inter", "Cantarell", "Noto Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", "DejaVu Sans Mono", ui-monospace, monospace;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+  --shadow-card: 0 1px 2px rgba(8, 10, 18, 0.08), 0 6px 18px rgba(8, 10, 18, 0.06);
+  --shadow-pop: 0 24px 70px rgba(4, 6, 14, 0.45);
+  --transition-fast: 120ms ease;
+  --transition-base: 180ms ease;
+}
+
+/* classic theme contract consumed by minify_linux/assets/web/styles.css */
+:root {
+  --bg-primary: var(--color-bg);
+  --bg-secondary: var(--color-surface);
+  --bg-tertiary: #e9ecf5;
+  --text-primary: var(--color-text);
+  --text-secondary: #434a63;
+  --text-muted: var(--color-text-muted);
+  --border-color: var(--color-border);
+  --accent: var(--color-accent);
+  --accent-text: var(--color-on-accent);
+  --input-border: var(--color-border-input);
+  --danger: var(--color-danger);
+  --success: var(--color-success);
+}

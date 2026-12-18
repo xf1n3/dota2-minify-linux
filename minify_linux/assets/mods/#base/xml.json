@@ -1,0 +1,9 @@
+{
+  "panorama/layout/dashboard_page_credits.xml": [
+    {
+      "action": "insert_after",
+      "selector": "#SpecialThanks",
+      "xml": "<Panel id=\"D2MLCredits\"><Label id=\"D2MLCreditsTitle\" text=\"dota2-minify-linux\" /><Label id=\"D2MLCreditsLine\" text=\"Dota 2 mod patcher &amp; toolkit for Arch Linux\" /><Label id=\"D2MLCreditsLine2\" text=\"Thanks to Egezenn, robbyz512, ZerdacK and every mod author\" /></Panel>"
+    }
+  ]
+}

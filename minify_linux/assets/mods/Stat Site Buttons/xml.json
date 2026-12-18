@@ -1,0 +1,117 @@
+{
+  "panorama/layout/dashboard_page_post_game.xml": [
+    {
+      "action": "add_script",
+      "src": "s2r://panorama/scripts/ssb.vjs"
+    },
+    {
+      "if": "enable_panorama_buttons",
+      "action": "insert_after",
+      "selector": "#MatchID",
+      "xml": "<Button id='SSBIPModDB_dotabuff' class='SSBModButton DOTABUFF SimpleIconButton' onactivate='goToStatSiteMatch(&apos;dotabuff&apos;, true)' onmouseover='UIShowTextTooltip(&apos;Open match in Dotabuff&apos;)' onmouseout='UIHideTextTooltip()'><Label id='SSBIPModLabel' text='DB' /></Button>"
+    },
+    {
+      "if": "enable_panorama_buttons",
+      "action": "insert_after",
+      "selector": "#MatchID",
+      "xml": "<Button id='SSBIPModOD_opendota' class='SSBModButton OPENDOTA SimpleIconButton' onactivate='goToStatSiteMatch(&apos;opendota&apos;, true)' onmouseover='UIShowTextTooltip(&apos;Open match in OpenDota&apos;)' onmouseout='UIHideTextTooltip()'><Label id='SSBIPModLabel' text='OD' /></Button>"
+    },
+    {
+      "if": "enable_panorama_buttons",
+      "action": "insert_after",
+      "selector": "#MatchID",
+      "xml": "<Button id='SSBIPModST_stratz' class='SSBModButton STRATZ SimpleIconButton' onactivate='goToStatSiteMatch(&apos;stratz&apos;, true)' onmouseover='UIShowTextTooltip(&apos;Open match in STRATZ&apos;)' onmouseout='UIHideTextTooltip()'><Label id='SSBIPModLabel' text='ST' /></Button>"
+    },
+    {
+      "if": "enable_web_buttons",
+      "action": "insert_after",
+      "selector": "#MatchID",
+      "xml": "<Button id='SSBIPModDBExt_dotabuff' class='SSBModButton DOTABUFFexternal SimpleIconButton' onactivate='goToStatSiteMatch(&apos;dotabuff&apos;, false)' onmouseover='UIShowTextTooltip(&apos;Open match in Dotabuff externally&apos;)' onmouseout='UIHideTextTooltip()'><Label id='SSBIPModLabel' text='DB' /></Button>"
+    },
+    {
+      "if": "enable_web_buttons",
+      "action": "insert_after",
+      "selector": "#MatchID",
+      "xml": "<Button id='SSBIPModODExt_opendota' class='SSBModButton OPENDOTAexternal SimpleIconButton' onactivate='goToStatSiteMatch(&apos;opendota&apos;, false)' onmouseover='UIShowTextTooltip(&apos;Open match in OpenDota externally&apos;)' onmouseout='UIHideTextTooltip()'><Label id='SSBIPModLabel' text='OD' /></Button>"
+    },
+    {
+      "if": "enable_web_buttons",
+      "action": "insert_after",
+      "selector": "#MatchID",
+      "xml": "<Button id='SSBIPModSTExt_stratz' class='SSBModButton STRATZexternal SimpleIconButton' onactivate='goToStatSiteMatch(&apos;stratz&apos;, false)' onmouseover='UIShowTextTooltip(&apos;Open match in STRATZ externally&apos;)' onmouseout='UIHideTextTooltip()'><Label id='SSBIPModLabel' text='ST' /></Button>"
+    }
+  ],
+  "panorama/layout/showcase/dashboard_page_showcase.xml": [
+    {
+      "action": "add_script",
+      "src": "s2r://panorama/scripts/ssb.vjs"
+    },
+    {
+      "if": "enable_panorama_buttons",
+      "action": "add_child",
+      "selector": "#SteamFriends",
+      "xml": "<Panel id='SSBIPModDB_dotabuff'><Button class='SSBModButton DOTABUFF SimpleIconButton' onactivate='goToStatSiteProfile(&apos;dotabuff&apos;, true)' onmouseover='UIShowTextTooltip(&apos;Open dotabuff profile&apos;)' onmouseout='UIHideTextTooltip()'><Label id='SSBIPModLabel' text='DB' /></Button></Panel>"
+    },
+    {
+      "if": "enable_panorama_buttons",
+      "action": "add_child",
+      "selector": "#SteamFriends",
+      "xml": "<Panel id='SSBIPModOD_opendota'><Button class='SSBModButton OPENDOTA SimpleIconButton' onactivate='goToStatSiteProfile(&apos;opendota&apos;, true)' onmouseover='UIShowTextTooltip(&apos;Open opendota profile&apos;)' onmouseout='UIHideTextTooltip()'><Label id='SSBIPModLabel' text='OD' /></Button></Panel>"
+    },
+    {
+      "if": "enable_panorama_buttons",
+      "action": "add_child",
+      "selector": "#SteamFriends",
+      "xml": "<Panel id='SSBIPModST_stratz'><Button class='SSBModButton STRATZ SimpleIconButton' onactivate='goToStatSiteProfile(&apos;stratz&apos;, true)' onmouseover='UIShowTextTooltip(&apos;Open stratz profile&apos;)' onmouseout='UIHideTextTooltip()'><Label id='SSBIPModLabel' text='ST' /></Button></Panel>"
+    },
+    {
+      "if": "enable_web_buttons",
+      "action": "add_child",
+      "selector": "#SteamFriends",
+      "xml": "<Panel id='SSBIPModDBExt_dotabuff'><Button class='SSBModButton DOTABUFFexternal SimpleIconButton' onactivate='goToStatSiteProfile(&apos;dotabuff&apos;, false)' onmouseover='UIShowTextTooltip(&apos;Open dotabuff profile&apos;)' onmouseout='UIHideTextTooltip()'><Label id='SSBIPModLabel' text='DB' /></Button></Panel>"
+    },
+    {
+      "if": "enable_web_buttons",
+      "action": "add_child",
+      "selector": "#SteamFriends",
+      "xml": "<Panel id='SSBIPModODExt_opendota'><Button class='SSBModButton OPENDOTAexternal SimpleIconButton' onactivate='goToStatSiteProfile(&apos;opendota&apos;, false)' onmouseover='UIShowTextTooltip(&apos;Open opendota profile&apos;)' onmouseout='UIHideTextTooltip()'><Label id='SSBIPModLabel' text='OD' /></Button></Panel>"
+    },
+    {
+      "if": "enable_web_buttons",
+      "action": "add_child",
+      "selector": "#SteamFriends",
+      "xml": "<Panel id='SSBIPModSTExt_stratz'><Button class='SSBModButton STRATZexternal SimpleIconButton' onactivate='goToStatSiteProfile(&apos;stratz&apos;, false)' onmouseover='UIShowTextTooltip(&apos;Open stratz profile&apos;)' onmouseout='UIHideTextTooltip()'><Label id='SSBIPModLabel' text='ST' /></Button></Panel>"
+    }
+  ],
+  "panorama/layout/hud/dota_hud_shop.xml": [
+    {
+      "if": "enable_guide_buttons",
+      "action": "add_script",
+      "src": "s2r://panorama/scripts/ssb.vjs"
+    },
+    {
+      "if": "enable_guide_buttons",
+      "action": "insert_before",
+      "selector": "DOTAHUDItemBuild#ItemBuild",
+      "xml": "<Panel class='GuideButtonContainer'></Panel>"
+    },
+    {
+      "if": "enable_guide_buttons",
+      "action": "add_child",
+      "selector": ".GuideButtonContainer",
+      "xml": "<Button class='GuideButton D2PT SimpleIconButton' onactivate='goToStatSiteHero(&apos;d2pt&apos;)'><Label text='D2PT' /></Button>"
+    },
+    {
+      "if": "enable_guide_buttons",
+      "action": "add_child",
+      "selector": ".GuideButtonContainer",
+      "xml": "<Button class='GuideButton DOTABUFF SimpleIconButton' onactivate='goToStatSiteHero(&apos;dotabuff&apos;)'><Label text='Dotabuff' /></Button>"
+    },
+    {
+      "if": "enable_guide_buttons",
+      "action": "add_child",
+      "selector": ".GuideButtonContainer",
+      "xml": "<Button class='GuideButton STRATZ SimpleIconButton' onactivate='goToStatSiteHero(&apos;stratz&apos;)'><Label text='Stratz' /></Button>"
+    }
+  ]
+}

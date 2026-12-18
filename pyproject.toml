@@ -1,0 +1,77 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dota2-minify-linux"
+version = "2.0.2"
+description = "Dota 2 mod patcher and toolkit, rebuilt for Arch Linux"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "GPL-3.0-or-later"
+authors = [{ name = "xf1n3" }]
+keywords = ["dota2", "mods", "vpk", "patcher", "archlinux"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Environment :: X11 Applications :: GTK",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Games/Entertainment",
+]
+dependencies = [
+    "defusedxml>=0.7.1",
+    "psutil>=5.9",
+    "requests>=2.31",
+    "typer>=0.12",
+    "vdf>=3.4",
+]
+
+[project.optional-dependencies]
+web = [
+    "pywebview>=6.0",
+    "pygobject>=3.50",
+    "pycairo>=1.26",
+]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+
+[project.scripts]
+dota2-minify-linux = "minify_linux.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/xf1n3/dota2-minify-linux"
+Repository = "https://github.com/xf1n3/dota2-minify-linux"
+Issues = "https://github.com/xf1n3/dota2-minify-linux/issues"
+Upstream = "https://github.com/Egezenn/dota2-minify"
+
+[tool.hatch.build.targets.wheel]
+packages = ["minify_linux"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/minify_linux",
+    "/scripts",
+    "/packaging",
+    "/tests",
+    "/docs",
+    "/README.md",
+    "/LICENSE",
+    "/PKGBUILD",
+    "/dota2-minify-linux",
+]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = ["E402", "E501", "E722", "E741", "F401", "F541", "I001"]

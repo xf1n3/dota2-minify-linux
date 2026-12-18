@@ -1,0 +1,21 @@
+{
+  "community_title": "Comunidad",
+  "community_subtitle": "Mods, temas y plugins publicados en el registro comunitario",
+  "community_search_placeholder": "Buscar paquetes...",
+  "community_button_refresh": "Actualizar",
+  "community_button_loading": "Cargando...",
+  "community_filter_all": "Todo",
+  "community_filter_mods": "Mods",
+  "community_filter_themes": "Temas",
+  "community_filter_plugins": "Plugins",
+  "community_loading_packages": "Cargando paquetes de la comunidad...",
+  "community_no_packages": "No se encontraron paquetes.",
+  "community_button_install": "Instalar",
+  "community_button_update": "Actualizar",
+  "community_button_uninstall": "Desinstalar",
+  "community_button_details": "Detalles",
+  "community_button_close": "Cerrar",
+  "community_type_mod": "Mod",
+  "community_type_theme": "Tema",
+  "community_type_plugin": "Plugin"
+}

@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.whl
+
+# App data (when D2ML_HOME points inside the repo)
+run/
+appdata/
+config/
+cache/
+logs/
+backup/
+vpk_build/
+vpk_replace/
+vpk_merge/
+Source2Viewer-CLI*
+rg
+rescomproot/
+
+# Node / e2e
+node_modules/
+e2e/test-results/
+e2e/playwright-report/
+e2e/.auth/
+
+# Workspace tooling (not part of the project)
+.opencode/
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json

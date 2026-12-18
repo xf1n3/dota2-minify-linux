@@ -1,0 +1,163 @@
+/* g:panorama/styles/hud/dota_hud_ability_panel */
+.Reborn #AbilityBevel,
+#InvokerSpellCardButton,
+.AbilityInsetShadowLeft,
+.AbilityInsetShadowRight,
+.TertiaryAbilityContainer,
+#RightSideHeroBlur,
+#unitbadge,
+#unitname,
+#arcana_container,
+#WKArcana {
+  visibility: collapse;
+}
+
+.Reborn .BackpackSlot #ButtonWell {
+  box-shadow: inset #000 0px 0px 0px;
+}
+
+/* g:panorama/styles/hud/dota_hud_common_items */
+.CommonItemsTitle,
+.TeamItemsEmpty .TeamItemOnly #EmptyLabelContainer {
+  visibility: collapse;
+}
+
+/* g:panorama/styles/hud/dota_hud_hero_statue */
+DOTAHeroStatue.Visible {
+  visibility: collapse;
+}
+
+/* g:panorama/styles/hud/dota_hud_inventory */
+#HUDSkinInventoryBG {
+  visibility: collapse;
+}
+
+.Reborn #inventory_items {
+  background-image: none;
+}
+
+.Reborn #InventoryBG {
+  background-image: none;
+  border-bottom: 0px;
+}
+
+.Reborn #inventory_backpack_list {
+  background-color: <&transparent_hud_color_40>;
+}
+
+/* g:panorama/styles/hud/hud_reborn */
+.AbilityInsetShadowLeft,
+#left_flare,
+#right_flare {
+  visibility: collapse;
+}
+
+.UnitDead #center_bg,
+#center_bg,
+#GlyphScanContainer,
+#minimap_block,
+#RoshanTimer,
+#shop_launcher_bg,
+#PortraitBacker {
+  background-image: none;
+}
+
+#center_bg,
+#stats_container_bg {
+  background-color: <&transparent_hud_color_80>;
+}
+
+#lower_hud,
+#minimap_container {
+  background-color: <&transparent_hud_color_40>;
+}
+
+#inventory_items,
+#inventory_list_container,
+#shop_launcher_bg {
+  background-color: <&transparent_hud_color_80>;
+}
+
+#stragiint {
+  background-color: none;
+}
+
+/* g:panorama/styles/hud/dota_hud_top_bar */
+.TopBarBackground,
+#TimeOfDayBG {
+  background-image: none;
+}
+
+DOTATopBar {
+  background-color: <&transparent_hud_color_d8>;
+}
+
+/* g:panorama/styles/hud/dota_hud_shop */
+.ItemContextMenuInstructionsContainer {
+  visibility: collapse;
+}
+
+#GuideFlyoutContainer,
+#GuidesButton,
+#HeightLimiterContainer,
+.ShowFilters #FilterContainer,
+#NewPlayerShopConsumables,
+#TeamItems {
+  background-image: none;
+}
+
+DOTAQuickBuy {
+  background-color: <&transparent_hud_color_40>;
+  border-radius: 16px 0px 0px 0px;
+}
+
+/* g:panorama/styles/hud/dota_hud_stash */
+.Reborn #stash_bg {
+  background-image: none;
+  background-color: <&transparent_hud_color_40>;
+}
+
+/* g:panorama/styles/hud/dota_hud_quick_stats */
+#QuickStatsContainer,
+#StatsContainer {
+  background-color: <&transparent_hud_color_a0>;
+}
+
+/* g:panorama/styles/hud/dota_hud_scoreboard */
+#ScoreboardContainer,
+.ScoreboardPlayerRow {
+  background-color: <&transparent_hud_color_d8>;
+}
+
+/* g:panorama/styles/hud/dota_hud_health_mana */
+.Reborn #HealthManaContainer {
+  margin-bottom: 0px;
+}
+
+/* g:panorama/styles/hud/dota_hud_quick_buy */
+.Reborn .ShopInRange #ShopButton,
+.Reborn #QuickBuyRows,
+.Reborn #ShopButton {
+  background-image: none;
+}
+
+/* g:panorama/styles/hud/dota_hud_item_build */
+#ItemBuildBackground {
+  background-image: none;
+  background-color: <&transparent_hud_color_a0>;
+}
+
+/* g:panorama/styles/dotastyles */
+DOTAItemImage.Reborn #ButtonWell {
+  background-image: none;
+}
+
+/* g:panorama/styles/dota_ui_shop_item */
+#QuickBuyRows #ItemImage {
+  box-shadow: fill #00000000 0px 0px 0px 0px;
+}
+
+/* g:panorama/styles/dota_hud_radar_button */
+#ChargeCount {
+  box-shadow: fill #00000000 0px 0px 0px 0px;
+}

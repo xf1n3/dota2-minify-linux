@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>D2PFX</title>
+</head>
+<body>
+<style>
+  html, body { height: 100%; }
+  body { overflow: hidden; background: transparent !important; }
+  .dp-shell { display: flex; height: 100vh; min-height: 0; }
+  .dp-sidebar { flex: none; width: 268px; display: flex; flex-direction: column; gap: 10px; padding: 16px 12px 14px 16px; border-right: 1px solid var(--border-color); background: color-mix(in srgb, var(--bg-secondary) 55%, transparent); min-height: 0; }
+  .dp-side-head { padding: 0 4px; }
+  .dp-side-head h1 { margin: 0; font-size: 17px; font-weight: 760; letter-spacing: -0.01em; }
+  .dp-side-head p { margin: 3px 0 0; font-size: 11.5px; line-height: 1.45; color: var(--text-muted); }
+  .dp-input { width: 100%; height: 36px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--input-border, var(--border-color)); background: var(--input-bg, var(--bg-secondary)); color: var(--input-text, var(--text-primary)); font: inherit; font-size: 12.5px; }
+  .dp-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft, rgba(128,110,255,.18)); }
+  .dp-cat-label { padding: 2px 4px 0; font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+  .dp-cats { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; padding-right: 4px; }
+  .dp-cat { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; padding: 7px 10px; border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--text-secondary); font: inherit; text-align: left; cursor: pointer; }
+  .dp-cat:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+  .dp-cat.active { background: var(--accent-soft, color-mix(in srgb, var(--accent) 14%, transparent)); border-color: color-mix(in srgb, var(--accent) 45%, var(--border-color)); color: var(--text-primary); }
+  .dp-cat-name { font-size: 13px; font-weight: 650; }
+  .dp-cat-id { font-size: 10.5px; color: var(--text-muted); font-family: var(--font-mono); }
+  .dp-cat-desc { font-size: 11px; color: var(--text-muted); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+  .dp-side-foot { padding: 8px 4px 0; font-size: 11px; color: var(--text-muted); border-top: 1px solid color-mix(in srgb, var(--border-color) 65%, transparent); }
+  .dp-main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+  .dp-head { flex: none; padding: 16px 22px 12px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid color-mix(in srgb, var(--border-color) 65%, transparent); }
+  .dp-head-title { margin: 0; font-size: 19px; font-weight: 760; letter-spacing: -0.01em; }
+  .dp-head-desc { margin: 2px 0 0; font-size: 12.5px; color: var(--text-muted); }
+  .dp-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .dp-toolbar .dp-search { flex: 1 1 220px; max-width: 420px; }
+  .dp-select { height: 36px; padding: 0 8px; border-radius: 9px; border: 1px solid var(--input-border, var(--border-color)); background: var(--input-bg, var(--bg-secondary)); color: var(--input-text, var(--text-primary)); font: inherit; font-size: 12.5px; cursor: pointer; }
+  .dp-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 6px 12px; border-radius: 9px; border: 1px solid var(--border-color); background: var(--btn-bg, var(--bg-secondary)); color: var(--btn-text, var(--text-primary)); font: inherit; font-size: 12.5px; font-weight: 650; cursor: pointer; white-space: nowrap; }
+  .dp-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--bg-tertiary); }
+  .dp-btn:disabled { opacity: .55; cursor: not-allowed; }
+  .dp-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  .dp-btn.active { background: var(--accent-soft, color-mix(in srgb, var(--accent) 16%, transparent)); border-color: var(--accent); color: var(--accent); }
+  .dp-btn.danger { color: var(--danger, #ff7b72); border-color: color-mix(in srgb, var(--danger, #ff7b72) 55%, var(--border-color)); background: transparent; }
+  .dp-btn.sm { min-height: 30px; padding: 4px 9px; font-size: 12px; border-radius: 8px; }
+  .dp-banner { margin: 10px 22px 0; padding: 10px 12px; border-radius: 10px; font-size: 12.5px; border: 1px solid var(--border-color); background: var(--bg-secondary); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .dp-banner.notice { border-color: color-mix(in srgb, var(--success, #62d394) 50%, var(--border-color)); }
+  .dp-banner.error { border-color: color-mix(in srgb, var(--danger, #ff7b72) 60%, var(--border-color)); color: var(--danger, #ff7b72); }
+  .dp-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 22px 26px; }
+  .dp-loading { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 64px 14px; color: var(--text-muted); }
+  .dp-spinner { width: 18px; height: 18px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--text-muted) 35%, transparent); border-top-color: var(--accent); animation: dpspin .8s linear infinite; flex: none; }
+  @keyframes dpspin { to { transform: rotate(360deg); } }
+  .dp-empty { text-align: center; padding: 64px 14px; color: var(--text-muted); }
+  .dp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(218px, 1fr)); gap: 14px; align-content: start; }
+  .dp-card { display: flex; flex-direction: column; border-radius: 12px; border: 1px solid var(--card-border, var(--border-color)); background: var(--card-bg, var(--bg-secondary)); overflow: hidden; box-shadow: 0 1px 2px rgba(8,10,18,.08), 0 6px 18px rgba(8,10,18,.06); min-width: 0; }
+  .dp-card.disabled { opacity: .76; }
+  .dp-media { position: relative; aspect-ratio: 16 / 9; background: var(--card-preview-bg, var(--bg-tertiary)); display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: zoom-in; padding: 0; border: 0; width: 100%; }
+  .dp-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 250ms ease; }
+  .dp-card:hover .dp-media img { transform: scale(1.035); }
+  .dp-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; letter-spacing: .12em; color: var(--text-muted); background: radial-gradient(circle at 25% 20%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 55%), linear-gradient(135deg, var(--bg-tertiary), var(--card-bg, var(--bg-secondary))); }
+  .dp-badges { position: absolute; left: 8px; top: 8px; display: flex; gap: 5px; flex-wrap: wrap; pointer-events: none; }
+  .dp-badge { padding: 3px 7px; border-radius: 999px; font-size: 9.5px; font-weight: 750; text-transform: uppercase; letter-spacing: .04em; background: rgba(8,10,18,.74); color: #f2f4ff; border: 1px solid rgba(255,255,255,.14); backdrop-filter: blur(6px); }
+  .dp-badge.label { background: var(--accent); color: var(--accent-text); border-color: transparent; }
+  .dp-badge.installed { background: rgba(38, 140, 88, .92); }
+  .dp-badge.off { background: rgba(90, 96, 120, .9); }
+  .dp-badge.new { background: rgba(170, 110, 20, .92); }
+  .dp-body { padding: 11px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .dp-name { margin: 0; font-size: 13.5px; font-weight: 700; line-height: 1.3; word-break: break-word; }
+  .dp-by { font-size: 11.5px; color: var(--text-muted); word-break: break-word; }
+  .dp-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .dp-tag { padding: 1px 6px; border-radius: 6px; background: var(--bg-tertiary); color: var(--text-muted); font-size: 10.5px; font-weight: 600; }
+  .dp-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 5px; }
+  .dp-overlay { position: fixed; inset: 0; z-index: 60; background: var(--modal-backdrop, rgba(6,8,16,.78)); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 22px; }
+  .dp-lightbox { max-width: min(960px, 100%); max-height: 88vh; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+  .dp-lightbox img { max-width: 100%; max-height: 78vh; border-radius: 12px; box-shadow: 0 24px 70px rgba(0,0,0,.5); display: block; }
+  .dp-lightbox-title { color: #f2f4ff; font-size: 13px; font-weight: 650; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+  @media (max-width: 820px) {
+    .dp-shell { flex-direction: column; }
+    .dp-sidebar { width: 100%; max-height: 220px; border-right: 0; border-bottom: 1px solid var(--border-color); padding: 12px 14px; }
+    .dp-cats { flex-direction: row; overflow-x: auto; overflow-y: hidden; }
+    .dp-cat { width: auto; min-width: 140px; flex: none; }
+    .dp-side-foot { display: none; }
+    .dp-head, .dp-scroll { padding-left: 14px; padding-right: 14px; }
+    .dp-banner { margin-left: 14px; margin-right: 14px; }
+  }
+</style>
+
+<div class="dp-shell">
+  <aside class="dp-sidebar">
+    <div class="dp-side-head">
+      <h1 id="dp-title">D2PFX Browser</h1>
+      <p id="dp-subtitle"></p>
+    </div>
+    <input id="dp-cat-search" class="dp-input" type="search" autocomplete="off" spellcheck="false" />
+    <div class="dp-cat-label" id="dp-cat-label"></div>
+    <div class="dp-cats" id="dp-cats"></div>
+    <div class="dp-side-foot" id="dp-side-foot"></div>
+  </aside>
+  <section class="dp-main">
+    <header class="dp-head">
+      <div>
+        <h2 class="dp-head-title" id="dp-head-title"></h2>
+        <p class="dp-head-desc" id="dp-head-desc"></p>
+      </div>
+      <div class="dp-toolbar">
+        <div class="dp-search"><input id="dp-mod-search" class="dp-input" type="search" autocomplete="off" spellcheck="false" /></div>
+        <select id="dp-sort" class="dp-select" aria-label="Sort"></select>
+        <button id="dp-only-installed" class="dp-btn" type="button"></button>
+        <button id="dp-refresh" class="dp-btn" type="button"></button>
+      </div>
+    </header>
+    <div id="dp-notice" class="dp-banner notice" hidden></div>
+    <div id="dp-error" class="dp-banner error" hidden></div>
+    <div class="dp-scroll" id="dp-scroll"></div>
+  </section>
+</div>
+<div id="dp-lightbox-root"></div>
+
+<script>
+(function () {
+  "use strict";
+  const PLUGIN_ID = "d2pfx";
+  const state = {
+    lang: "en",
+    dict: {},
+    categories: [],
+    catSearch: "",
+    selectedCat: "",
+    catLoading: false,
+    catsLoaded: false,
+    mods: [],
+    modsLoading: false,
+    installed: [],
+    enabledMap: {},
+    error: null,
+    notice: "",
+    modSearch: "",
+    sortMode: "",
+    onlyInstalled: false,
+    busy: {},
+    confirmRemove: null,
+    lightbox: null,
+    refreshing: false,
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  function t(key, ...args) {
+    let text = state.dict[key];
+    if (text === undefined) text = key;
+    args.forEach((arg, index) => { text = text.replaceAll(`{${index}}`, String(arg)); });
+    return text;
+  }
+
+  function h(tag, attrs, ...children) {
+    const node = document.createElement(tag);
+    if (attrs) {
+      for (const [key, value] of Object.entries(attrs)) {
+        if (value === undefined || value === null || value === false) continue;
+        if (key === "class") node.className = value;
+        else if (key === "text") node.textContent = value;
+        else if (key.startsWith("on") && typeof value === "function") node.addEventListener(key.slice(2).toLowerCase(), value);
+        else if (["role", "title", "type", "disabled", "hidden", "id", "href", "target", "rel", "src", "alt", "loading", "selected", "value"].includes(key)) {
+          if (value === true) node.setAttribute(key, "");
+          else node.setAttribute(key, String(value));
+        } else node[key] = value;
+      }
+    }
+    for (const child of children.flat()) {
+      if (child === null || child === undefined || child === false) continue;
+      node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+    }
+    return node;
+  }
+
+  function parentApi() {
+    try {
+      if (window.parent && window.parent !== window && window.parent.pywebview && window.parent.pywebview.api) return window.parent.pywebview.api;
+    } catch (_e) {}
+    if (window.pywebview && window.pywebview.api) return window.pywebview.api;
+    return null;
+  }
+
+  async function api(action, params) {
+    const parent = parentApi();
+    if (!parent || typeof parent.call_plugin_api !== "function") throw new Error("API not connected");
+    const result = await parent.call_plugin_api(PLUGIN_ID, action, params || {});
+    if (result && typeof result === "object" && result.error) throw new Error(String(result.error));
+    return result;
+  }
+
+  function errorText(error) {
+    if (!error) return "Unknown error";
+    return error.message || String(error);
+  }
+
+  function notifyParentModsRefreshed() {
+    try {
+      if (window.parent && typeof window.parent.onModsRefreshed === "function") window.parent.onModsRefreshed();
+    } catch (_e) {}
+    try { window.parent.postMessage({ type: "REFRESH_MODS" }, "*"); } catch (_e) {}
+  }
+
+  function setNotice(text) {
+    state.notice = text || "";
+    if (text) {
+      clearTimeout(setNotice.timer);
+      setNotice.timer = setTimeout(() => { state.notice = ""; render(); }, 4200);
+    }
+  }
+
+  function modKey(name, catId, label) {
+    return `${catId}::${name}::${label || ""}`;
+  }
+
+  function findInstalled(mod) {
+    return state.installed.find((item) => item.name === mod.name && item.category === state.selectedCat && (item.label || "") === (mod.label || ""));
+  }
+
+  function parseDate(value) {
+    if (value === null || value === undefined) return null;
+    if (typeof value === "number" && Number.isFinite(value)) return value > 1e12 ? value : value * 1000;
+    const text = String(value).trim();
+    if (!text) return null;
+    if (/^\d+$/.test(text)) {
+      const num = parseInt(text, 10);
+      return num > 1e12 ? num : num * 1000;
+    }
+    const parsed = Date.parse(text);
+    return Number.isNaN(parsed) ? null : parsed;
+  }
+
+  function hasNewerVersion(mod, installed) {
+    if (!installed) return false;
+    const latest = parseDate(mod.meta && mod.meta.date);
+    const current = parseDate(installed.source_date);
+    if (latest === null) return false;
+    return current === null || latest > current;
+  }
+
+  function isFresh(mod) {
+    const date = parseDate(mod.meta && mod.meta.date);
+    if (date === null) return false;
+    return Date.now() - date < 1000 * 60 * 60 * 24 * 30;
+  }
+
+  function activeTags(mod) {
+    const tags = mod.tags;
+    if (Array.isArray(tags)) return tags.filter(Boolean);
+    if (tags && typeof tags === "object") return Object.keys(tags).filter((key) => tags[key]);
+    return [];
+  }
+
+  async function loadLocale() {
+    try {
+      const parent = parentApi();
+      if (parent && parent.get_current_locale) state.lang = (await parent.get_current_locale()) || "en";
+      if (parent && parent.get_plugin_localization) state.dict = (await parent.get_plugin_localization(PLUGIN_ID, state.lang)) || {};
+    } catch (_e) {}
+  }
+
+  async function loadCategories() {
+    state.catLoading = true;
+    state.error = null;
+    render();
+    try {
+      const cats = await api("get_categories");
+      state.categories = Array.isArray(cats) ? cats : [];
+      state.catsLoaded = true;
+      if (state.categories.length && !state.categories.some((c) => c.id === state.selectedCat)) {
+        state.selectedCat = state.categories[0].id;
+      }
+    } catch (error) {
+      state.error = { key: "d2pfx_error_categories", detail: errorText(error) };
+    } finally {
+      state.catLoading = false;
+      render();
+    }
+    if (state.selectedCat) await loadMods();
+  }
+
+  async function loadMods() {
+    if (!state.selectedCat) return;
+    const catId = state.selectedCat;
+    state.modsLoading = true;
+    if (!state.error) render();
+    try {
+      const mods = await api("get_mods", { cat_id: catId, search: state.modSearch, sort_mode: state.sortMode });
+      if (state.selectedCat !== catId) return;
+      state.mods = Array.isArray(mods) ? mods : [];
+    } catch (error) {
+      if (state.selectedCat === catId) state.error = { key: "d2pfx_error_mods", detail: errorText(error) };
+    } finally {
+      state.modsLoading = false;
+      render();
+    }
+  }
+
+  async function refreshInstalled() {
+    try {
+      const installed = await api("get_installed_mods");
+      state.installed = Array.isArray(installed) ? installed : [];
+      const map = { ...state.enabledMap };
+      for (const item of state.installed) map[modKey(item.name, item.category, item.label)] = Boolean(item.enabled);
+      state.enabledMap = map;
+    } catch (error) {
+      state.error = { key: "d2pfx_error_installed", detail: errorText(error) };
+    }
+    render();
+  }
+
+  function selectCategory(id) {
+    if (state.selectedCat === id) return;
+    state.selectedCat = id;
+    state.mods = [];
+    state.modsLoading = true;
+    state.error = null;
+    state.notice = "";
+    state.confirmRemove = null;
+    render();
+    loadMods();
+  }
+
+  function setBusy(key, action) {
+    const next = { ...state.busy };
+    if (action) next[key] = action;
+    else delete next[key];
+    state.busy = next;
+  }
+
+  async function runInstall(mod) {
+    const key = modKey(mod.name, state.selectedCat, mod.label);
+    if (state.busy[key]) return;
+    setBusy(key, "install");
+    state.error = null;
+    state.confirmRemove = null;
+    render();
+    try {
+      const res = await api("install_mod", { mod, cat_id: state.selectedCat });
+      if (res && res.success === false) throw new Error(res.error || t("d2pfx_error_action", "install failed"));
+      setNotice(t("d2pfx_installed_done", mod.name));
+      notifyParentModsRefreshed();
+      await Promise.all([refreshInstalled(), loadMods()]);
+    } catch (error) {
+      state.error = { key: "d2pfx_error_action", detail: errorText(error) };
+    } finally {
+      setBusy(key, null);
+      render();
+    }
+  }
+
+  async function runUpdate(mod) {
+    const key = modKey(mod.name, state.selectedCat, mod.label);
+    if (state.busy[key]) return;
+    setBusy(key, "update");
+    state.error = null;
+    state.confirmRemove = null;
+    render();
+    try {
+      const res = await api("update_mod", { mod, cat_id: state.selectedCat });
+      if (res && res.success === false) throw new Error(res.error || t("d2pfx_error_action", "update failed"));
+      setNotice(t("d2pfx_updated_done", mod.name));
+      notifyParentModsRefreshed();
+      await Promise.all([refreshInstalled(), loadMods()]);
+    } catch (error) {
+      state.error = { key: "d2pfx_error_action", detail: errorText(error) };
+    } finally {
+      setBusy(key, null);
+      render();
+    }
+  }
+
+  async function runUninstall(mod) {
+    const key = modKey(mod.name, state.selectedCat, mod.label);
+    if (state.busy[key]) return;
+    setBusy(key, "remove");
+    state.error = null;
+    state.confirmRemove = null;
+    render();
+    try {
+      const res = await api("uninstall_mod", { mod_name: mod.name, cat_id: state.selectedCat, label: mod.label || null });
+      if (res && res.success === false) throw new Error(res.error || t("d2pfx_error_action", "uninstall failed"));
+      setNotice(t("d2pfx_removed_done", mod.name));
+      notifyParentModsRefreshed();
+      await Promise.all([refreshInstalled(), loadMods()]);
+    } catch (error) {
+      state.error = { key: "d2pfx_error_action", detail: errorText(error) };
+    } finally {
+      setBusy(key, null);
+      render();
+    }
+  }
+
+  async function toggleState(mod, installed) {
+    const key = modKey(mod.name, state.selectedCat, mod.label);
+    const next = !state.enabledMap[key];
+    state.enabledMap = { ...state.enabledMap, [key]: next };
+    render();
+    try {
+      await api("set_mod_state", { mod_name: mod.name, cat_id: state.selectedCat, label: mod.label || null, enabled: next });
+      setNotice(t("d2pfx_state_done"));
+      notifyParentModsRefreshed();
+      await refreshInstalled();
+    } catch (error) {
+      state.enabledMap = { ...state.enabledMap, [key]: !next };
+      state.error = { key: "d2pfx_error_action", detail: errorText(error) };
+      render();
+    }
+  }
+
+  async function refreshData() {
+    if (state.refreshing) return;
+    state.refreshing = true;
+    state.error = null;
+    render();
+    try {
+      await api("prune_metadata_cache");
+      await loadCategories();
+      await refreshInstalled();
+      setNotice(t("d2pfx_cache_done"));
+    } catch (error) {
+      state.error = { key: "d2pfx_error_action", detail: errorText(error) };
+    } finally {
+      state.refreshing = false;
+      render();
+    }
+  }
+
+  function catById(id) {
+    return state.categories.find((cat) => cat.id === id) || null;
+  }
+
+  function openLightbox(mod) {
+    if (!mod.preview_url) return;
+    state.lightbox = { url: mod.preview_url, title: mod.label ? `${mod.name} — ${mod.label}` : mod.name };
+    renderLightbox();
+  }
+
+  function closeLightbox() {
+    state.lightbox = null;
+    $("dp-lightbox-root").innerHTML = "";
+  }
+
+  function renderLightbox() {
+    const root = $("dp-lightbox-root");
+    root.innerHTML = "";
+    if (!state.lightbox) return;
+    const overlay = h("div", { class: "dp-overlay", title: t("title_click_to_close") });
+    overlay.addEventListener("click", closeLightbox);
+    const box = h("div", { class: "dp-lightbox" });
+    box.appendChild(h("img", { src: state.lightbox.url, alt: state.lightbox.title }));
+    box.appendChild(h("div", { class: "dp-lightbox-title", text: `${state.lightbox.title} — ${t("title_click_to_close")}` }));
+    overlay.appendChild(box);
+    root.appendChild(overlay);
+  }
+
+  function button(label, className, handler, disabled, title) {
+    const btn = h("button", { class: `dp-btn ${className || ""}`.trim(), type: "button", text: label, disabled: !!disabled });
+    if (title) btn.title = title;
+    btn.addEventListener("click", handler);
+    return btn;
+  }
+
+  function renderCard(mod) {
+    const key = modKey(mod.name, state.selectedCat, mod.label);
+    const busy = state.busy[key];
+    const installed = findInstalled(mod);
+    const enabled = installed ? (state.enabledMap[key] !== false) : false;
+    const card = h("article", { class: `dp-card ${installed && !enabled ? "disabled" : ""}` });
+    const media = h("button", { class: "dp-media", type: "button", title: t("title_click_to_preview"), "aria-label": t("title_click_to_preview") });
+    if (mod.preview_url) {
+      const img = h("img", { src: mod.preview_url, alt: "", loading: "lazy", decoding: "async" });
+      img.addEventListener("error", () => { img.replaceWith(h("div", { class: "dp-placeholder", text: t("label_no_preview") })); });
+      media.appendChild(img);
+    } else {
+      media.appendChild(h("div", { class: "dp-placeholder", text: t("label_no_preview") }));
+    }
+    const badges = h("div", { class: "dp-badges" });
+    if (mod.label) badges.appendChild(h("span", { class: "dp-badge label", text: mod.label }));
+    if (installed) badges.appendChild(h("span", { class: "dp-badge installed", text: t("d2pfx_badge_installed") }));
+    if (installed && !enabled) badges.appendChild(h("span", { class: "dp-badge off", text: t("d2pfx_badge_disabled") }));
+    if (!installed && isFresh(mod)) badges.appendChild(h("span", { class: "dp-badge new", text: t("d2pfx_badge_new") }));
+    if (badges.childElementCount) media.appendChild(badges);
+    media.addEventListener("click", () => openLightbox(mod));
+    card.appendChild(media);
+
+    const body = h("div", { class: "dp-body" });
+    body.appendChild(h("h3", { class: "dp-name", text: mod.name || "?" }));
+    const authorText = Array.isArray(mod.author) ? mod.author.join(", ") : mod.author;
+    if (authorText) body.appendChild(h("div", { class: "dp-by", text: `by ${authorText}` }));
+    const tags = activeTags(mod).slice(0, 4);
+    if (tags.length) {
+      const tagRow = h("div", { class: "dp-tags" });
+      tags.forEach((tag) => tagRow.appendChild(h("span", { class: "dp-tag", text: String(tag) })));
+      body.appendChild(tagRow);
+    }
+    const actions = h("div", { class: "dp-actions" });
+    if (!installed) {
+      actions.appendChild(
+        button(busy === "install" ? t("button_installing") : t("button_install"), "sm primary", () => runInstall(mod), Boolean(busy))
+      );
+    } else {
+      actions.appendChild(
+        button(enabled ? t("button_disable") : t("button_enable"), `sm ${enabled ? "" : "primary"}`.trim(), () => toggleState(mod, installed), Boolean(busy), enabled ? t("label_disable_mod") : t("label_enable_mod"))
+      );
+      if (hasNewerVersion(mod, installed)) {
+        actions.appendChild(button(busy === "update" ? t("button_updating") : t("button_update"), "sm primary", () => runUpdate(mod), Boolean(busy)));
+      }
+      if (state.confirmRemove === key) {
+        actions.appendChild(button(t("button_remove"), "sm danger", () => runUninstall(mod), Boolean(busy), t("d2pfx_confirm_remove_hint")));
+        actions.appendChild(button(t("d2pfx_confirm_remove_hint"), "sm", () => { state.confirmRemove = null; render(); }, Boolean(busy)));
+      } else {
+        actions.appendChild(
+          button(busy === "remove" ? t("button_removing") : t("button_remove"), "sm danger", () => { state.confirmRemove = key; render(); }, Boolean(busy))
+        );
+      }
+    }
+    body.appendChild(actions);
+    card.appendChild(body);
+    return card;
+  }
+
+  function render() {
+    document.documentElement.lang = state.lang;
+    $("dp-title").textContent = t("d2pfx_title");
+    $("dp-subtitle").textContent = t("d2pfx_subtitle");
+    $("dp-cat-label").textContent = t("d2pfx_categories");
+    const catSearch = $("dp-cat-search");
+    catSearch.placeholder = t("placeholder_search_categories");
+    if (catSearch.value !== state.catSearch) catSearch.value = state.catSearch;
+
+    const catsBox = $("dp-cats");
+    catsBox.innerHTML = "";
+    if (state.catLoading && !state.categories.length) {
+      catsBox.appendChild(h("div", { class: "dp-loading" }, h("span", { class: "dp-spinner" }), h("span", { text: t("label_loading_categories") })));
+    } else {
+      const query = state.catSearch.trim().toLowerCase();
+      const cats = state.categories.filter((cat) => !query || String(cat.name || "").toLowerCase().includes(query) || String(cat.id || "").toLowerCase().includes(query));
+      if (!cats.length) {
+        catsBox.appendChild(h("div", { class: "dp-empty", style: "padding:18px 6px;font-size:12px", text: t("label_no_mods_found") }));
+      }
+      for (const cat of cats) {
+        const btn = h("button", { class: `dp-cat ${state.selectedCat === cat.id ? "active" : ""}`, type: "button" });
+        btn.appendChild(h("span", { class: "dp-cat-name", text: cat.name || cat.id }));
+        btn.appendChild(h("span", { class: "dp-cat-id", text: cat.id }));
+        if (cat.description) btn.appendChild(h("span", { class: "dp-cat-desc", text: cat.description }));
+        btn.addEventListener("click", () => selectCategory(cat.id));
+        catsBox.appendChild(btn);
+      }
+    }
+    $("dp-side-foot").textContent = `${t("d2pfx_installed")}: ${state.installed.length}`;
+
+    const cat = catById(state.selectedCat);
+    $("dp-head-title").textContent = cat ? (cat.name || cat.id) : (state.catsLoaded ? t("label_select_category") : t("label_loading_categories"));
+    $("dp-head-desc").textContent = cat && cat.description ? cat.description : "";
+
+    const modSearch = $("dp-mod-search");
+    modSearch.placeholder = t("placeholder_search_mods");
+    if (modSearch.value !== state.modSearch) modSearch.value = state.modSearch;
+
+    const sortSelect = $("dp-sort");
+    const sortOptions = [
+      ["", "d2pfx_sort_default"],
+      ["a-z", "d2pfx_sort_az"],
+      ["z-a", "d2pfx_sort_za"],
+      ["new", "d2pfx_sort_new"],
+      ["old", "d2pfx_sort_old"],
+    ];
+    sortSelect.innerHTML = "";
+    sortOptions.forEach(([value, key]) => {
+      const opt = h("option", { value, text: t(key) });
+      if (state.sortMode === value) opt.selected = true;
+      sortSelect.appendChild(opt);
+    });
+    sortSelect.setAttribute("aria-label", t("d2pfx_sort_label"));
+
+    const onlyBtn = $("dp-only-installed");
+    onlyBtn.textContent = `${t("d2pfx_only_installed")} (${state.installed.filter((i) => i.category === state.selectedCat).length})`;
+    onlyBtn.className = `dp-btn ${state.onlyInstalled ? "active" : ""}`.trim();
+    onlyBtn.disabled = !state.selectedCat;
+
+    const refreshBtn = $("dp-refresh");
+    refreshBtn.textContent = state.refreshing ? "..." : t("button_refresh_data");
+    refreshBtn.disabled = state.refreshing;
+
+    const notice = $("dp-notice");
+    notice.hidden = !state.notice;
+    notice.textContent = state.notice;
+    const errBox = $("dp-error");
+    const errorMessage = state.error ? t(state.error.key, state.error.detail) : "";
+    errBox.hidden = !errorMessage;
+    errBox.innerHTML = "";
+    if (errorMessage) {
+      errBox.appendChild(h("span", { text: errorMessage }));
+      errBox.appendChild(button(t("button_retry"), "sm", () => { state.error = null; if (!state.categories.length) loadCategories(); else { refreshInstalled(); loadMods(); } }));
+    }
+
+    const scroll = $("dp-scroll");
+    scroll.innerHTML = "";
+    if (!state.selectedCat) {
+      scroll.appendChild(h("div", { class: "dp-empty", text: state.catLoading ? t("label_loading_categories") : t("label_select_category") }));
+      renderLightbox();
+      return;
+    }
+    if (state.modsLoading && !state.mods.length) {
+      scroll.appendChild(h("div", { class: "dp-loading" }, h("span", { class: "dp-spinner" }), h("span", { text: t("label_loading_mods") })));
+      renderLightbox();
+      return;
+    }
+    let list = state.mods;
+    if (state.onlyInstalled) list = list.filter((mod) => Boolean(findInstalled(mod)));
+    if (!list.length) {
+      scroll.appendChild(h("div", { class: "dp-empty", text: t("label_no_mods_found") }));
+    } else {
+      const grid = h("div", { class: "dp-grid" });
+      for (const mod of list) grid.appendChild(renderCard(mod));
+      scroll.appendChild(grid);
+    }
+    renderLightbox();
+  }
+
+  // event wiring
+  $("dp-cat-search").addEventListener("input", (event) => { state.catSearch = event.target.value || ""; render(); });
+  let searchTimer = null;
+  $("dp-mod-search").addEventListener("input", (event) => {
+    state.modSearch = event.target.value || "";
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => loadMods(), 320);
+  });
+  $("dp-sort").addEventListener("change", (event) => { state.sortMode = event.target.value || ""; loadMods(); });
+  $("dp-only-installed").addEventListener("click", () => { state.onlyInstalled = !state.onlyInstalled; render(); });
+  $("dp-refresh").addEventListener("click", () => refreshData());
+  window.addEventListener("keydown", (event) => { if (event.key === "Escape" && state.lightbox) closeLightbox(); });
+  window.addEventListener("focus", () => { if (state.catsLoaded) refreshInstalled(); });
+  window.addEventListener("message", (event) => {
+    const data = event.data;
+    if (!data || typeof data !== "object") return;
+    if (data.type === "LOCALE_CHANGED") {
+      state.lang = data.lang || state.lang;
+      state.dict = data.dict || state.dict;
+      render();
+    } else if (data.type === "SETTINGS_CHANGED" && typeof data.key === "string" && data.key.indexOf("d2pfx_") === 0) {
+      loadMods();
+    } else if (data.type === "TAB_ACTIVE" && data.tab === PLUGIN_ID && state.catsLoaded) {
+      refreshInstalled();
+    }
+  });
+
+  (async function init() {
+    await loadLocale();
+    render();
+    await refreshInstalled();
+    await loadCategories();
+  })();
+})();
+</script>
+</body>
+</html>

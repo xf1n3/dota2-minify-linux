@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Community</title>
+</head>
+<body>
+<style>
+  html, body { height: 100%; }
+  body { overflow-y: auto; background: transparent !important; }
+  .cm-root { max-width: 1380px; margin: 0 auto; padding: 18px 24px 32px; }
+  .cm-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
+  .cm-top h1 { margin: 0; font-size: 20px; font-weight: 760; letter-spacing: -0.01em; }
+  .cm-top p { margin: 3px 0 0; font-size: 12.5px; color: var(--text-muted); }
+  .cm-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .cm-filters { display: flex; gap: 4px; padding: 4px; border-radius: 11px; background: color-mix(in srgb, var(--bg-tertiary) 70%, transparent); border: 1px solid color-mix(in srgb, var(--border-color) 70%, transparent); flex-wrap: wrap; }
+  .cm-filter { border: 0; background: transparent; color: var(--text-secondary); font-size: 12.5px; font-weight: 650; padding: 6px 11px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .cm-filter:hover { color: var(--text-primary); }
+  .cm-filter.active { background: var(--bg-secondary); color: var(--text-primary); box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+  .cm-filter .cm-count { font-size: 10.5px; color: var(--text-muted); font-weight: 700; }
+  .cm-search { position: relative; flex: 1 1 240px; max-width: 420px; }
+  .cm-search input { width: 100%; height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--input-border, var(--border-color)); background: var(--input-bg, var(--bg-secondary)); color: var(--input-text, var(--text-primary)); font: inherit; font-size: 13px; }
+  .cm-search input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft, rgba(128,110,255,.18)); }
+  .cm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 34px; padding: 6px 12px; border-radius: 9px; border: 1px solid var(--border-color); background: var(--btn-bg, var(--bg-secondary)); color: var(--btn-text, var(--text-primary)); font: inherit; font-size: 12.5px; font-weight: 650; cursor: pointer; }
+  .cm-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--bg-tertiary); }
+  .cm-btn:disabled { opacity: .55; cursor: not-allowed; }
+  .cm-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  .cm-btn.danger { color: var(--danger, #ff7b72); border-color: color-mix(in srgb, var(--danger, #ff7b72) 55%, var(--border-color)); background: transparent; }
+  .cm-btn.sm { min-height: 30px; padding: 4px 10px; font-size: 12px; border-radius: 8px; }
+  .cm-banner { padding: 10px 12px; border-radius: 10px; font-size: 12.5px; margin-bottom: 12px; border: 1px solid var(--border-color); background: var(--bg-secondary); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .cm-banner.notice { border-color: color-mix(in srgb, var(--success, #62d394) 50%, var(--border-color)); color: var(--text-primary); }
+  .cm-banner.error { border-color: color-mix(in srgb, var(--danger, #ff7b72) 60%, var(--border-color)); color: var(--danger, #ff7b72); }
+  .cm-loading { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 64px 16px; color: var(--text-muted); }
+  .cm-spinner { width: 18px; height: 18px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--text-muted) 35%, transparent); border-top-color: var(--accent); animation: cmspin .8s linear infinite; flex: none; }
+  @keyframes cmspin { to { transform: rotate(360deg); } }
+  .cm-empty { text-align: center; padding: 64px 16px; color: var(--text-muted); }
+  .cm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; align-content: start; }
+  .cm-card { display: flex; flex-direction: column; border-radius: 12px; border: 1px solid var(--card-border, var(--border-color)); background: var(--card-bg, var(--bg-secondary)); overflow: hidden; box-shadow: 0 1px 2px rgba(8,10,18,.08), 0 6px 18px rgba(8,10,18,.06); min-width: 0; }
+  .cm-media { position: relative; aspect-ratio: 16 / 9; background: var(--card-preview-bg, var(--bg-tertiary)); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .cm-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cm-placeholder { font-size: 36px; font-weight: 800; color: var(--text-primary); opacity: .85; background: radial-gradient(circle at 25% 20%, color-mix(in srgb, var(--accent) 38%, transparent), transparent 55%), linear-gradient(135deg, var(--bg-tertiary), var(--card-bg, var(--bg-secondary))); width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+  .cm-badges { position: absolute; left: 8px; top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .cm-badge { padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 750; text-transform: uppercase; letter-spacing: .04em; background: rgba(8,10,18,.72); color: #f2f4ff; border: 1px solid rgba(255,255,255,.14); backdrop-filter: blur(6px); }
+  .cm-badge.type { background: var(--accent); color: var(--accent-text); border-color: transparent; }
+  .cm-badge.installed { background: rgba(38, 140, 88, .9); }
+  .cm-badge.update { background: rgba(170, 110, 20, .92); }
+  .cm-body { padding: 12px 13px 13px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+  .cm-name-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .cm-name { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.3; word-break: break-word; }
+  .cm-meta { font-size: 11.5px; color: var(--text-muted); line-height: 1.45; display: flex; flex-direction: column; gap: 2px; }
+  .cm-warn { font-size: 11.5px; color: var(--warning, #ffc36b); }
+  .cm-err { font-size: 11.5px; color: var(--danger, #ff7b72); word-break: break-word; }
+  .cm-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; }
+  .cm-overlay { position: fixed; inset: 0; z-index: 50; background: var(--modal-backdrop, rgba(6,8,16,.65)); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 22px; }
+  .cm-modal { width: min(640px, 100%); max-height: 86vh; display: flex; flex-direction: column; border-radius: 16px; border: 1px solid var(--modal-border, var(--border-color)); background: var(--modal-bg, var(--bg-secondary)); color: var(--text-primary); box-shadow: 0 24px 70px rgba(4,6,14,.45); overflow: hidden; }
+  .cm-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border-bottom: 1px solid color-mix(in srgb, var(--border-color) 75%, transparent); }
+  .cm-modal-head h2 { margin: 0; font-size: 16px; font-weight: 750; display: flex; align-items: center; gap: 8px; }
+  .cm-modal-body { padding: 14px 16px; overflow-y: auto; font-size: 13px; line-height: 1.6; color: var(--text-secondary); }
+  .cm-notes { white-space: pre-wrap; word-break: break-word; }
+  .cm-modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid color-mix(in srgb, var(--border-color) 75%, transparent); flex-wrap: wrap; }
+  .cm-link-btn { text-decoration: none; }
+  @media (max-width: 600px) { .cm-root { padding: 14px 14px 24px; } }
+</style>
+
+<div class="cm-root">
+  <header class="cm-top">
+    <div>
+      <h1 id="cm-title">Community</h1>
+      <p id="cm-subtitle"></p>
+    </div>
+    <div>
+      <button id="cm-refresh" class="cm-btn" type="button"></button>
+    </div>
+  </header>
+  <div class="cm-toolbar">
+    <div class="cm-filters" id="cm-filters" role="tablist"></div>
+    <div class="cm-search"><input id="cm-search" type="search" autocomplete="off" spellcheck="false" /></div>
+  </div>
+  <div id="cm-notice" class="cm-banner notice" hidden></div>
+  <div id="cm-error" class="cm-banner error" hidden></div>
+  <div id="cm-content"></div>
+</div>
+<div id="cm-modal-root"></div>
+
+<script>
+(function () {
+  "use strict";
+  const PLUGIN_ID = "community";
+  const state = {
+    lang: "en",
+    dict: {},
+    entries: [],
+    loading: false,
+    loaded: false,
+    error: "",
+    notice: "",
+    typeFilter: "all",
+    search: "",
+    busy: {},
+    confirmUninstall: null,
+    details: null, // { entry, loading, notes, error }
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  function t(key, ...args) {
+    let text = state.dict[key];
+    if (text === undefined) text = key;
+    args.forEach((arg, index) => { text = text.replaceAll(`{${index}}`, String(arg)); });
+    return text;
+  }
+
+  function h(tag, attrs, ...children) {
+    const node = document.createElement(tag);
+    if (attrs) {
+      for (const [key, value] of Object.entries(attrs)) {
+        if (value === undefined || value === null || value === false) continue;
+        if (key === "class") node.className = value;
+        else if (key === "text") node.textContent = value;
+        else if (key.startsWith("on") && typeof value === "function") node.addEventListener(key.slice(2).toLowerCase(), value);
+        else if (["role", "title", "type", "disabled", "hidden", "id", "href", "target", "rel", "src", "alt", "loading"].includes(key)) {
+          if (value === true) node.setAttribute(key, "");
+          else node.setAttribute(key, String(value));
+        } else node[key] = value;
+      }
+    }
+    for (const child of children.flat()) {
+      if (child === null || child === undefined || child === false) continue;
+      node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+    }
+    return node;
+  }
+
+  function parentApi() {
+    try {
+      if (window.parent && window.parent !== window && window.parent.pywebview && window.parent.pywebview.api) return window.parent.pywebview.api;
+    } catch (_e) {}
+    if (window.pywebview && window.pywebview.api) return window.pywebview.api;
+    return null;
+  }
+
+  async function api(action, params) {
+    const parent = parentApi();
+    if (!parent || typeof parent.call_plugin_api !== "function") throw new Error(t("community_error_api_unavailable"));
+    const result = await parent.call_plugin_api(PLUGIN_ID, action, params || {});
+    if (result && typeof result === "object" && result.error) throw new Error(String(result.error));
+    return result;
+  }
+
+  function errorText(error) {
+    if (!error) return "Unknown error";
+    return error.message || String(error);
+  }
+
+  function notifyParent(type) {
+    try { window.parent.postMessage({ type }, "*"); } catch (_e) {}
+  }
+
+  function setNotice(text) {
+    state.notice = text || "";
+    if (text) {
+      clearTimeout(setNotice.timer);
+      setNotice.timer = setTimeout(() => { state.notice = ""; render(); }, 4200);
+    }
+  }
+
+  async function loadLocale() {
+    try {
+      const parent = parentApi();
+      if (parent && parent.get_current_locale) state.lang = (await parent.get_current_locale()) || "en";
+      if (parent && parent.get_plugin_localization) {
+        state.dict = (await parent.get_plugin_localization(PLUGIN_ID, state.lang)) || {};
+      }
+    } catch (_e) { /* keep empty dict */ }
+  }
+
+  async function loadCatalogue() {
+    state.loading = true;
+    state.error = null;
+    render();
+    try {
+      const entries = await api("get_catalogue");
+      state.entries = Array.isArray(entries) ? entries : [];
+      state.loaded = true;
+    } catch (error) {
+      state.error = { key: "community_error_catalogue", detail: errorText(error) };
+    } finally {
+      state.loading = false;
+      render();
+    }
+  }
+
+  function filteredEntries() {
+    const query = state.search.trim().toLowerCase();
+    return state.entries.filter((entry) => {
+      const typeOk = state.typeFilter === "all" || entry.type === state.typeFilter;
+      const queryOk = !query || String(entry.name || "").toLowerCase().includes(query) || String(entry.repo || "").toLowerCase().includes(query);
+      return typeOk && queryOk;
+    });
+  }
+
+  function typeLabel(type) {
+    if (type === "theme") return t("community_type_theme");
+    if (type === "plugin") return t("community_type_plugin");
+    return t("community_type_mod");
+  }
+
+  function isBusy(id) { return Boolean(state.busy[id]); }
+
+  async function runAction(entry, action) {
+    if (isBusy(entry.id)) return;
+    state.error = null;
+    state.confirmUninstall = null;
+    state.busy = { ...state.busy, [entry.id]: action };
+    render();
+    try {
+      await api(action, { id: entry.id });
+      if (action === "install_item") setNotice(t("community_status_installed", entry.name));
+      else if (action === "update_item") setNotice(t("community_status_updated", entry.name));
+      else setNotice(t("community_status_uninstalled", entry.name));
+      if (entry.type === "mod") notifyParent("REFRESH_MODS");
+      else if (entry.type === "theme") notifyParent("REFRESH_THEME");
+      else if (entry.type === "plugin") notifyParent("REFRESH_PLUGIN_TABS");
+      await loadCatalogue();
+    } catch (error) {
+      const key = action === "install_item" ? "community_error_install" : action === "update_item" ? "community_error_update" : "community_error_uninstall";
+      state.error = { key, detail: errorText(error) };
+    } finally {
+      const next = { ...state.busy };
+      delete next[entry.id];
+      state.busy = next;
+      render();
+    }
+  }
+
+  async function openDetails(entry) {
+    state.details = { entry, loading: true, notes: "", error: null };
+    renderDetails();
+    try {
+      const details = await api("get_item_details", { id: entry.id });
+      if (!state.details || state.details.entry.id !== entry.id) return;
+      state.details.notes = (details && details.notes) || "";
+      state.details.loading = false;
+      renderDetails();
+    } catch (error) {
+      if (!state.details || state.details.entry.id !== entry.id) return;
+      state.details.loading = false;
+      state.details.error = { key: "community_error_notes", detail: errorText(error) };
+      renderDetails();
+    }
+  }
+
+  function closeDetails() {
+    state.details = null;
+    $("cm-modal-root").innerHTML = "";
+  }
+
+  function openRepo(url) {
+    const parent = parentApi();
+    if (parent && parent.open_url) parent.open_url(url);
+    else window.open(url, "_blank", "noopener");
+  }
+
+  function button(label, className, handler, disabled, title) {
+    const btn = h("button", { class: `cm-btn ${className || ""}`.trim(), type: "button", text: label, disabled: !!disabled });
+    if (title) btn.title = title;
+    btn.addEventListener("click", handler);
+    return btn;
+  }
+
+  function renderDetails() {
+    const root = $("cm-modal-root");
+    root.innerHTML = "";
+    const details = state.details;
+    if (!details) return;
+    const entry = details.entry;
+    const overlay = h("div", { class: "cm-overlay" });
+    overlay.addEventListener("mousedown", (event) => { if (event.target === overlay) closeDetails(); });
+    const modal = h("div", { class: "cm-modal", role: "dialog", "aria-modal": "true" });
+    const head = h("div", { class: "cm-modal-head" });
+    const title = h("h2", null, h("span", { text: entry.name }), h("span", { class: "cm-badge type", text: typeLabel(entry.type) }));
+    head.appendChild(title);
+    const closeIcon = h("button", { class: "cm-btn sm", type: "button", text: t("community_button_close") });
+    closeIcon.addEventListener("click", closeDetails);
+    head.appendChild(closeIcon);
+    modal.appendChild(head);
+    const body = h("div", { class: "cm-modal-body" });
+    if (details.loading) {
+      body.appendChild(h("div", { class: "cm-loading" }, h("span", { class: "cm-spinner" }), h("span", { text: t("community_loading_details") })));
+    } else if (details.error) {
+      body.appendChild(h("div", { class: "cm-banner error", text: t(details.error.key, details.error.detail) }));
+    } else if (details.notes) {
+      body.appendChild(h("div", { class: "cm-notes", text: details.notes }));
+    } else {
+      body.appendChild(h("p", { text: t("community_no_notes") }));
+    }
+    modal.appendChild(body);
+    const foot = h("div", { class: "cm-modal-foot" });
+    if (entry.repo) foot.appendChild(button(t("community_button_repository"), "sm", () => openRepo(entry.repo)));
+    if (entry.manifest_url) foot.appendChild(button("Manifest", "sm", () => openRepo(entry.manifest_url)));
+    foot.appendChild(button(t("community_button_close"), "sm primary", closeDetails));
+    modal.appendChild(foot);
+    overlay.appendChild(modal);
+    root.appendChild(overlay);
+  }
+
+  function renderCard(entry) {
+    const busy = isBusy(entry.id);
+    const action = state.busy[entry.id];
+    const card = h("article", { class: "cm-card" });
+    const media = h("div", { class: "cm-media" });
+    if (entry.preview) {
+      const img = h("img", { src: entry.preview, alt: "", loading: "lazy" });
+      img.addEventListener("error", () => { img.replaceWith(h("div", { class: "cm-placeholder", text: String(entry.name || "?").charAt(0).toUpperCase() })); });
+      media.appendChild(img);
+    } else {
+      media.appendChild(h("div", { class: "cm-placeholder", text: String(entry.name || "?").charAt(0).toUpperCase() }));
+    }
+    const badges = h("div", { class: "cm-badges" });
+    badges.appendChild(h("span", { class: "cm-badge type", text: typeLabel(entry.type) }));
+    if (entry.installed) badges.appendChild(h("span", { class: "cm-badge installed", text: t("community_installed_tag", entry.installed_tag || t("community_unknown_tag")) }));
+    if (entry.update_available) badges.appendChild(h("span", { class: "cm-badge update", text: "↑" }));
+    media.appendChild(badges);
+    card.appendChild(media);
+
+    const body = h("div", { class: "cm-body" });
+    body.appendChild(h("h3", { class: "cm-name", text: entry.name }));
+    const meta = h("div", { class: "cm-meta" });
+    if (entry.latest_tag) meta.appendChild(h("span", { text: t("community_latest_tag", entry.latest_tag) }));
+    if (entry.installed && entry.installed_tag) meta.appendChild(h("span", { text: t("community_installed_tag", entry.installed_tag) }));
+    body.appendChild(meta);
+    if (entry.installed && entry.installed_compatible === false) {
+      body.appendChild(h("div", { class: "cm-warn", text: t("community_installed_incompatible", entry.installed_tag || "?", entry.current_version || "") }));
+    }
+    if (entry.error) body.appendChild(h("div", { class: "cm-err", text: entry.error }));
+
+    const actions = h("div", { class: "cm-actions" });
+    actions.appendChild(button(t("community_button_details"), "sm", () => openDetails(entry)));
+    if (entry.installed) {
+      if (state.confirmUninstall === entry.id) {
+        actions.appendChild(button(t("community_confirm_uninstall"), "sm danger", () => runAction(entry, "uninstall_item"), busy));
+        actions.appendChild(button(t("community_cancel"), "sm", () => { state.confirmUninstall = null; render(); }, busy));
+      } else {
+        if (entry.update_available && entry.available) {
+          actions.appendChild(
+            button(action === "update_item" ? t("community_button_updating") : t("community_button_update"), "sm primary", () => runAction(entry, "update_item"), busy)
+          );
+        }
+        actions.appendChild(
+          button(
+            action === "uninstall_item" ? t("community_button_removing") : t("community_button_uninstall"),
+            "sm danger",
+            () => { state.confirmUninstall = entry.id; render(); },
+            busy
+          )
+        );
+      }
+    } else if (entry.available) {
+      actions.appendChild(
+        button(action === "install_item" ? t("community_button_installing") : t("community_button_install"), "sm primary", () => runAction(entry, "install_item"), busy)
+      );
+    } else {
+      actions.appendChild(h("span", { class: "cm-warn", text: t("community_incompatible_badge") }));
+    }
+    body.appendChild(actions);
+    card.appendChild(body);
+    return card;
+  }
+
+  function render() {
+    document.documentElement.lang = state.lang;
+    $("cm-title").textContent = t("community_title");
+    $("cm-subtitle").textContent = t("community_subtitle");
+    const refreshBtn = $("cm-refresh");
+    refreshBtn.textContent = state.loading ? t("community_button_loading") : t("community_button_refresh");
+    refreshBtn.disabled = state.loading;
+
+    const filters = $("cm-filters");
+    filters.innerHTML = "";
+    const counts = { all: state.entries.length, mod: 0, theme: 0, plugin: 0 };
+    state.entries.forEach((entry) => { if (counts[entry.type] !== undefined) counts[entry.type] += 1; });
+    for (const type of ["all", "mod", "theme", "plugin"]) {
+      const label = type === "all" ? t("community_filter_all") : type === "mod" ? t("community_filter_mods") : type === "theme" ? t("community_filter_themes") : t("community_filter_plugins");
+      const btn = h("button", { class: `cm-filter ${state.typeFilter === type ? "active" : ""}`, type: "button", role: "tab", "aria-selected": state.typeFilter === type ? "true" : "false" });
+      btn.append(h("span", { text: label }), h("span", { class: "cm-count", text: String(counts[type]) }));
+      btn.addEventListener("click", () => { state.typeFilter = type; render(); });
+      filters.appendChild(btn);
+    }
+    const search = $("cm-search");
+    search.placeholder = t("community_search_placeholder");
+    if (search.value !== state.search) search.value = state.search;
+
+    const notice = $("cm-notice");
+    notice.hidden = !state.notice;
+    notice.textContent = state.notice;
+    const error = $("cm-error");
+    const errorMessage = state.error ? t(state.error.key, state.error.detail) : "";
+    error.hidden = !errorMessage;
+    error.innerHTML = "";
+    if (errorMessage) {
+      error.appendChild(h("span", { text: errorMessage }));
+      error.appendChild(button(t("community_button_retry"), "sm", () => loadCatalogue()));
+    }
+
+    const content = $("cm-content");
+    content.innerHTML = "";
+    if (state.loading && !state.entries.length) {
+      content.appendChild(h("div", { class: "cm-loading" }, h("span", { class: "cm-spinner" }), h("span", { text: t("community_loading_packages") })));
+      renderDetails();
+      return;
+    }
+    const filtered = filteredEntries();
+    if (!filtered.length) {
+      content.appendChild(h("div", { class: "cm-empty", text: state.entries.length ? t("community_no_packages_filtered") : t("community_no_packages") }));
+    } else {
+      const grid = h("div", { class: "cm-grid" });
+      for (const entry of filtered) grid.appendChild(renderCard(entry));
+      content.appendChild(grid);
+    }
+    renderDetails();
+  }
+
+  $("cm-refresh").addEventListener("click", () => loadCatalogue());
+  $("cm-search").addEventListener("input", (event) => { state.search = event.target.value || ""; render(); });
+  window.addEventListener("keydown", (event) => { if (event.key === "Escape" && state.details) closeDetails(); });
+  window.addEventListener("message", (event) => {
+    const data = event.data;
+    if (!data || typeof data !== "object") return;
+    if (data.type === "LOCALE_CHANGED") {
+      state.lang = data.lang || state.lang;
+      state.dict = data.dict || state.dict;
+      render();
+    } else if (data.type === "TAB_ACTIVE" && data.tab === PLUGIN_ID && !state.loaded && !state.loading) {
+      loadCatalogue();
+    }
+  });
+
+  (async function init() {
+    await loadLocale();
+    render();
+    await loadCatalogue();
+  })();
+})();
+</script>
+</body>
+</html>

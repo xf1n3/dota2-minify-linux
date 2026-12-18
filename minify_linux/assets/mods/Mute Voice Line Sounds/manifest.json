@@ -1,0 +1,16 @@
+{
+  "settings": [
+    {
+      "key": "disable_all_hero_lines",
+      "text": "Disable all hero voice lines",
+      "type": "checkbox",
+      "default": false
+    },
+    {
+      "key": "mute_midway_of_madness_bosses",
+      "text": "Mute Midway of Madness bosses",
+      "type": "checkbox",
+      "default": false
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <title>dota2-minify-linux</title>
+    <link rel="icon" href="./favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body class="app-main">
+    <div id="loading-screen" aria-hidden="true">
+      <div class="loader-box">
+        <div class="loader-mark"></div>
+        <div class="loader-bar"><span></span></div>
+      </div>
+    </div>
+
+    <div id="app" class="app-shell">
+      <header class="app-header">
+        <div class="header-top">
+          <div class="brand">
+            <span class="brand-logo" id="brand-logo"></span>
+            <div class="brand-text">
+              <div class="brand-title-row">
+                <h1 class="brand-title">dota2-minify-linux</h1>
+                <span class="version-chip" id="version-chip">2.0.2</span>
+              </div>
+              <p class="brand-tagline" data-i18n="app_tagline">Dota 2 mod patcher &amp; toolkit for Arch Linux</p>
+            </div>
+          </div>
+          <div class="header-actions" role="toolbar" aria-label="Application actions">
+            <button class="icon-btn" id="btn-workshop" type="button" data-i18n-title="tooltip_workshop_tools" title="Workshop Tools"></button>
+            <button class="icon-btn" id="btn-debug" type="button" data-i18n-title="tooltip_debug_zip" title="Create a debug zip"></button>
+            <button class="icon-btn" id="btn-config" type="button" data-i18n-title="tooltip_config_dir" title="Open the config folder"></button>
+            <button class="icon-btn" id="btn-about" type="button" data-i18n-title="tooltip_about" title="About"></button>
+            <span class="action-divider" aria-hidden="true"></span>
+            <button class="icon-btn" id="btn-github" type="button" data-i18n-title="tooltip_github" title="GitHub repository"></button>
+            <button class="icon-btn" id="btn-docs" type="button" data-i18n-title="tooltip_docs" title="Documentation"></button>
+            <button class="icon-btn" id="btn-shutdown" type="button" hidden data-i18n-title="tooltip_close_server" title="Stop the local server"></button>
+          </div>
+        </div>
+
+        <div class="header-bottom">
+          <nav class="tabs" id="main-tabs" role="tablist" aria-label="Sections">
+            <button class="tab-btn active" data-tab="mods" role="tab" aria-selected="true" type="button">
+              <span class="tab-icon" data-icon="grid"></span><span data-i18n="tab_mods">Mods</span>
+            </button>
+            <button class="tab-btn" data-tab="terminal" role="tab" aria-selected="false" type="button">
+              <span class="tab-icon" data-icon="terminal"></span><span data-i18n="tab_terminal">Terminal</span>
+            </button>
+            <button class="tab-btn" data-tab="settings" role="tab" aria-selected="false" type="button">
+              <span class="tab-icon" data-icon="sliders"></span><span data-i18n="tab_settings">Settings</span>
+            </button>
+            <span id="plugin-tabs" class="plugin-tabs"></span>
+          </nav>
+          <div class="primary-actions">
+            <button class="btn btn-danger-outline" id="btn-uninstall" type="button">
+              <span class="tab-icon" data-icon="trash"></span><span data-i18n="button_uninstall">UNINSTALL</span>
+            </button>
+            <button class="btn btn-primary btn-patch" id="btn-patch" type="button">
+              <span class="tab-icon" data-icon="play"></span><span id="patch-label" data-i18n="button_patch">PATCH</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="app-content">
+        <section class="pane active" id="pane-mods" role="tabpanel">
+          <div class="mods-toolbar">
+            <div class="search-box">
+              <span class="search-icon" data-icon="search"></span>
+              <input id="mod-search" type="search" autocomplete="off" spellcheck="false" data-i18n-placeholder="placeholder_search_mods" placeholder="Search mods..." aria-label="Search mods" />
+              <button id="mod-search-clear" class="search-clear" type="button" hidden data-i18n-title="button_clear_search" title="Clear search"></button>
+            </div>
+            <div class="mods-meta" id="mods-meta"></div>
+          </div>
+          <div class="pane-scroll" id="mods-scroll">
+            <div class="mod-grid" id="mod-grid"></div>
+            <div class="empty-state" id="mods-empty" hidden>
+              <span class="empty-icon" data-icon="layers"></span>
+              <h2 id="mods-empty-title"></h2>
+              <p id="mods-empty-body"></p>
+              <button class="btn" id="mods-empty-clear" type="button" hidden data-i18n="button_clear_search">Clear search</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="pane" id="pane-terminal" role="tabpanel" hidden>
+          <div class="terminal-wrap">
+            <div class="terminal-bar">
+              <span class="status-dot" id="terminal-dot"></span>
+              <span class="status-text" id="terminal-status"></span>
+              <span class="spacer"></span>
+              <label class="check-inline"><input type="checkbox" id="terminal-autoscroll" checked /><span data-i18n="terminal_autoscroll">Auto-scroll</span></label>
+              <button class="btn btn-sm" id="terminal-copy" type="button"><span class="tab-icon" data-icon="copy"></span><span data-i18n="button_copy">Copy</span></button>
+              <button class="btn btn-sm" id="terminal-clear" type="button"><span class="tab-icon" data-icon="trash"></span><span data-i18n="terminal_clear">Clear</span></button>
+            </div>
+            <div class="terminal-body" id="terminal-body" tabindex="0" role="log" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <section class="pane" id="pane-settings" role="tabpanel" hidden>
+          <div class="settings-scroll" id="settings-scroll">
+            <div class="settings-toolbar">
+              <h2 class="section-heading" data-i18n="tab_settings">Settings</h2>
+              <button class="btn btn-sm" id="settings-refresh" type="button"><span class="tab-icon" data-icon="refresh"></span><span data-i18n="button_refresh">Refresh</span></button>
+            </div>
+            <div class="settings-sections" id="settings-sections"></div>
+            <div class="empty-state" id="settings-empty" hidden>
+              <span class="empty-icon" data-icon="sliders"></span>
+              <p data-i18n="settings_empty">Nothing to configure yet. Enable mods to see their options.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="pane plugin-pane" id="pane-plugins" hidden></section>
+      </main>
+    </div>
+
+    <div class="download-stack" id="download-stack" aria-live="polite"></div>
+    <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+    <div id="modal-root"></div>
+
+    <script src="./icons.js"></script>
+    <script src="./markdown.js"></script>
+    <script src="./api.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

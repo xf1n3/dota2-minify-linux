@@ -1,0 +1,52 @@
+feature,area,priority,original,clone,notes
+Build a single output pak66_dir.vpk in the selected language folder,core patching,must,yes,yes,chunked VPK v2 + metadata markers
+Configurable output pak number via --number,core patching,could,yes,yes,0-99 validated by CLI
+Chunked VPK output with 100 MiB archives and MD5 integrity section,core patching,must,yes,yes,VPK v2 writer written fresh
+Single-file (non-chunked) VPK option,core patching,should,yes,yes,setting non_chunked_vpk
+Never modify original game VPKs; only add a new pak,core patching,must,yes,yes,verified in real Dota dry run
+Abort patching while Dota 2 is running,core patching,must,yes,yes,psutil process check
+Mod dependencies and conflict/category conflict resolution,core patching,must,yes,yes,dependency loop + category conflicts incl. D2PFX categories
+Compile only explicit mods via --mods-string,core patching,should,yes,yes,comma escapes and case-insensitive names
+VPK metadata markers and opt-out,core patching,should,yes,yes,minify_mods.json/minify_version.txt/steam.inf copy
+Auto-download ripgrep / Source2Viewer-CLI and Wine check,core patching,must,yes,yes,system pacman tools preferred; GitHub fallback
+Uninstall removes only paks created by the app,core patching,must,yes,yes,metadata marker check + plugin hooks + uninstall scripts
+Force wipe language folders,core patching,should,yes,yes,uninstall --force + modal checkbox with warning
+Prelaunch re-patches when Dota 2 version changes,core patching,must,yes,yes,steam.inf cache comparison; fast skip otherwise
+Fix -language launch option and boot.vcfg UI language,core patching,must,yes,yes,all accounts or selected account; Steam restart handled
+Preserve existing wrappers in launch options when adding prelaunch,core patching,should,yes,yes,improvement over original prefix juggling (keeps gamemoderun/prime env)
+Steam/Dota autodetection for Arch paths incl. flatpak,core patching,must,yes,yes,"~/.local/share/Steam, ~/.steam/steam, flatpak, libraryfolders.vdf"
+English locale via dota_dutch + #English Fix,core patching,must,yes,yes,localization copy + backup/restore of loose files
+Modding: blacklist.txt blank placeholders with dirs/regex/exclusions,modding engine,must,yes,yes,">>, **, *-, --, #if/#endif, <&var>"
+"Modding: styling.css injection (core/game, defines/keyframes, conditions)",modding engine,must,yes,yes,idempotent application
+Modding: xml.json 7 declarative actions and CSS-like selectors,modding engine,must,yes,yes,add_script/add_style_include/set_attribute/add_child/move_into/insert_after/before
+Modding: replacer.json file replacement,modding engine,should,yes,yes,conditions/vars; fixed destination filename copy
+Modding: remap.json via S2V decompile + resourcecompiler recompile,modding engine,should,yes,yes,requires Workshop Tools
+Modding: files/ and files_uncompiled/ directories,modding engine,must,yes,yes,files always; files_uncompiled with workshop tools
+Modding: drop-in .vpk mods,modding engine,must,yes,yes,base layer merged before folder mods
+Modding: lifecycle python scripts (initial/loop/after_*/prelaunch/uninstall/utility),modding engine,must,yes,yes,disabled for browser mods
+Modding: mod manifest settings types + defaults/force/advanced,modding engine,must,yes,yes,checkbox/combo/inputbox/text/number/slider/color/list/button
+Modding: notes.md locale sections + preview + file tree/code viewer,modding engine,must,yes,yes,markdown renderer and tree/code viewer
+Workshop tools extraction to config/rescomproot and one-click toolkit download,modding engine,must,yes,yes,"GitHub workshoptools asset, wine required"
+35 built-in mods present with equivalent effects,built-in mods,must,yes,yes,fresh manifests/notes/CSS/compact blacklists; 32 visible in grid + 3 system mods
+Compiled-asset built-in mods (Dark Terrain Tree Mod Remove River Revert Ping Sounds Show NetWorth Repopulate Unit Query),built-in mods,should,yes,yes,binary assets fetched on first use from asset pack/upstream GPL mirror and cached
+Custom Background Image and Video selection scripts,built-in mods,must,yes,yes,magick/ffmpeg optional conversions
+Custom Fonts patcher with backup/restore,built-in mods,must,yes,yes,sfnt name table rewrite + system font lookup
+Custom Hero Grids and OpenDotaGuides importers with prelaunch updates,built-in mods,must,yes,yes,public upstream release feeds; clean uninstall restore
+UI localizations (en/ru/es/tr/uk) for core and plugins,experience,should,yes,yes,ru complete; es/tr/uk core subset with English fallback
+Light/dark themes + community theme CSS contract,experience,must,yes,yes,classic Minify variable names preserved for community themes
+Native WebView UI with browser fallback,experience,must,yes,yes,pywebview primary; blank-window fallback to --host
+--host local browser app window + --no-window/--port (server mode),experience,should,yes,yes,chromium app window or plain URL; token-protected local API
+Plugin system: manifests tabs iframe themes hooks API SDK locales,plugins,must,yes,yes,compatible with upstream plugin folder/API conventions
+Community registry plugin (catalogue details install/update/uninstall),plugins,must,yes,yes,SHA-512 verification + safe zip unpack + state reconciliation
+D2PFX browser plugin (categories filters search sort install/update/remove enable),plugins,must,yes,yes,public catalogue with HF/GitHub fallbacks + build hooks (maps/cursors/VPK priority)
+Legacy mod folder import modal,experience,should,yes,yes,mods_old_* discovery + Import/Discard
+Debug zip with diagnostics,experience,should,yes,yes,logs/config/states + Linux diagnostics
+Announcements and update notification modals,experience,could,yes,yes,own repo feeds; update only for frozen installs
+Full CLI (patch prelaunch config mods uninstall) + doctor,cli,must,yes,yes,typer CLI with JSON/path/editor options; doctor is an extra
+Arch packaging: user-local installer PKGBUILD desktop entry icon,packaging,must,no,yes,install.sh + uninstall.sh + PKGBUILD + .desktop + icon
+Unit/integration tests + Playwright e2e + axe accessibility checks,quality,should,no,yes,100 pytest tests + 20 Playwright specs + axe scans
+Windows/macOS builds and installers,platform,could,yes,skip,out of scope: Arch Linux clone requested
+Vendor Valve-derived compiled mod assets and original preview art,assets,could,yes,skip,clean-room: binary assets fetched on demand; previews/logo/copy are original
+Upstream Discord/Telegram/BuyMeACoffee/website hosting,community,could,yes,skip,replaced with clone GitHub repo/docs/issues
+Original logo and brand identity,brand,could,yes,skip,own Arcane Violet palette and logo; name dota2-minify-linux mandated by user
+Upstream Windows auto-updater,updates,could,yes,skip,Linux installs update via releases/AUR/git; update modal opens releases page

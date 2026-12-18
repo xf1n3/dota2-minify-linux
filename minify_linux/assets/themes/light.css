@@ -1,0 +1,57 @@
+:root {
+  color-scheme: light;
+
+  /* original Minify theme contract (community themes rely on these names) */
+  --font-sans: "Inter", "Cantarell", "Noto Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", "DejaVu Sans Mono", ui-monospace, monospace;
+
+  --bg-primary: #f4f5fa;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #e9ecf5;
+  --text-primary: #151929;
+  --text-secondary: #434a63;
+  --text-muted: #5d6580;
+  --border-color: #d3d8e8;
+
+  --accent: #5238d6;
+  --accent-text: #ffffff;
+
+  --btn-bg: #ffffff;
+  --btn-text: #1b2033;
+  --btn-border: #c8cee1;
+  --btn-hover-bg: #eef0fa;
+  --btn-hover-border: #5238d6;
+  --btn-active-bg: #5238d6;
+  --btn-active-text: #ffffff;
+
+  --input-bg: #ffffff;
+  --input-text: #151929;
+  --input-border: #7d86a4;
+
+  --card-bg: #ffffff;
+  --card-border: #d7dcec;
+  --card-footer-bg: #f7f8fd;
+  --card-preview-bg: #eceff8;
+
+  --terminal-bg: #10121a;
+  --terminal-text: #e6e9f7;
+  --log-error: #ff8f86;
+  --log-warning: #ffd08a;
+
+  --modal-backdrop: rgba(18, 22, 40, 0.55);
+  --modal-bg: #ffffff;
+  --modal-border: #cfd4e6;
+
+  --scrollbar-track: #eceff7;
+  --scrollbar-thumb: #c2c8db;
+  --scrollbar-thumb-hover: #5238d6;
+
+  /* extra roles used by the retrofit UI (fallbacks live in styles.css) */
+  --surface-raised: #ffffff;
+  --border-strong: #858eac;
+  --accent-soft: rgba(82, 56, 214, 0.11);
+  --success: #157347;
+  --danger: #b42318;
+  --warning: #8a5300;
+  --focus-ring: #3d24bd;
+}

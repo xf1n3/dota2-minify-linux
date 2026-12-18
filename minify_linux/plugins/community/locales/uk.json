@@ -1,0 +1,21 @@
+{
+  "community_title": "Спільнота",
+  "community_subtitle": "Моди, теми та плагіни з реєстру спільноти",
+  "community_search_placeholder": "Пошук пакетів...",
+  "community_button_refresh": "Оновити",
+  "community_button_loading": "Завантаження...",
+  "community_filter_all": "Усі",
+  "community_filter_mods": "Моди",
+  "community_filter_themes": "Теми",
+  "community_filter_plugins": "Плагіни",
+  "community_loading_packages": "Завантаження пакетів спільноти...",
+  "community_no_packages": "Пакетів не знайдено.",
+  "community_button_install": "Встановити",
+  "community_button_update": "Оновити",
+  "community_button_uninstall": "Видалити",
+  "community_button_details": "Деталі",
+  "community_button_close": "Закрити",
+  "community_type_mod": "Мод",
+  "community_type_theme": "Тема",
+  "community_type_plugin": "Плагін"
+}

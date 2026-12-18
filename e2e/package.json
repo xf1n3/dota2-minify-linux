@@ -1,0 +1,14 @@
+{
+  "name": "dota2-minify-linux-e2e",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Playwright end-to-end tests for the dota2-minify-linux local web UI",
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@axe-core/playwright": "^4.10.0"
+  }
+}

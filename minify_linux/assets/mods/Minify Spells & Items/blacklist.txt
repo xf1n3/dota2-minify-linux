@@ -1,0 +1,7 @@
+>>particles/items_fx
+>>particles/items2_fx
+>>particles/items3_fx
+>>particles/items4_fx
+>>particles/items5_fx
+**particles/units/heroes/hero_[^/]+/.*_(ability|spell|cast|projectile|impact|explosion|trail|debuff|buff|aura|ambient|attack|item).*\.vpcf_c
+**particles/econ/items/.*\.vpcf_c

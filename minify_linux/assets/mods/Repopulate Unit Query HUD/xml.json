@@ -1,0 +1,65 @@
+{
+  "panorama/layout/hud/dota_hud_query_unit.xml": [
+    {
+      "action": "add_style_include",
+      "src": "s2r://panorama/styles/hud/dota_hud_query_unit_overrides.vcss_c"
+    },
+    {
+      "action": "insert_before",
+      "selector": "#BuybackContainer",
+      "xml": "<Panel id=\"HeaderLeft\" hittest=\"false\" />"
+    },
+    {
+      "action": "move_into",
+      "selector": "#NameAndGold",
+      "new_parent_selector": "#HeaderLeft"
+    },
+    {
+      "action": "add_child",
+      "selector": "#HeaderLeft",
+      "xml": "<DOTAInnateDisplay class=\"FacetInnateDisplay QueryUnit\" />"
+    },
+    {
+      "action": "insert_after",
+      "selector": "#abilities",
+      "xml": "<Panel id=\"AbilitiesRow\" class=\"LeftRightFlow\" hittest=\"false\" />"
+    },
+    {
+      "action": "move_into",
+      "selector": "#abilities",
+      "new_parent_selector": "#AbilitiesRow"
+    },
+    {
+      "action": "insert_after",
+      "selector": "#abilities",
+      "xml": "<DOTAAghsStatusDisplay id=\"AghsStatusContainer\" class=\"QueryUnit\" onmouseover=\"DOTAShowAghsStatusDisplayTooltip()\" onmouseout=\"DOTAHideAghsStatusDisplayTooltip()\" />"
+    },
+    {
+      "action": "add_child",
+      "selector": "#stats_container",
+      "xml": "<Panel id=\"stats_block\" hittest=\"false\" />"
+    },
+    {
+      "action": "move_into",
+      "selector": "#stats",
+      "new_parent_selector": "#stats_block"
+    },
+    {
+      "action": "move_into",
+      "selector": "#stragiint",
+      "new_parent_selector": "#stats_block"
+    }
+  ],
+  "panorama/layout/hud/dota_hud_str_agi_int.xml": [
+    {
+      "action": "add_style_include",
+      "src": "s2r://panorama/styles/hud/dota_hud_str_agi_int_overrides.vcss_c"
+    }
+  ],
+  "panorama/layout/hud/tooltip_unit_damage_armor.xml": [
+    {
+      "action": "add_style_include",
+      "src": "s2r://panorama/styles/hud/tooltip_unit_damage_armor_overrides.vcss_c"
+    }
+  ]
+}
