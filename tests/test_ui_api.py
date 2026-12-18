@@ -524,6 +524,18 @@ def test_pickers_and_alerts_with_mocked_webview(monkeypatch, capsys):
     fake_window.evaluate_js.assert_called_once_with('alert("[Notice] Hello World!");')
 
 
+def test_wayland_launch_prefers_chromium_host_when_available(full_home, monkeypatch):
+    import ui.app as ui_app
+
+    monkeypatch.setenv("WAYLAND_DISPLAY", "wayland-1")
+    monkeypatch.setattr(ui_app.base, "is_linux", True)
+    monkeypatch.setattr(ui_app, "_find_app_browser", lambda: "/usr/bin/chromium")
+    fallbacks = []
+    monkeypatch.setattr(ui_app, "_open_in_browser", lambda no_window=False, port=0: fallbacks.append((no_window, port)))
+    ui_app.launch(host=False, no_window=False, port=9124)
+    assert fallbacks == [(False, 9124)]
+
+
 def test_pywebview_launch_window_and_fallbacks(full_home, monkeypatch, tmp_path):
     import sys
     import types

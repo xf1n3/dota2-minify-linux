@@ -363,6 +363,13 @@ def launch(host: bool = False, no_window: bool = False, port: int = 0) -> None:
         )
         return
 
+    if not host and base.is_linux and os.environ.get("WAYLAND_DISPLAY"):
+        # WebKitGTK is forced through XWayland/software rendering on Wayland,
+        # which makes the mod grid and scrolling noticeably laggy. Prefer the
+        # Chromium app window there when one is available.
+        if _find_app_browser():
+            host = True
+
     if host:
         _open_in_browser(no_window=no_window, port=port)
         return
