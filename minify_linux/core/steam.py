@@ -163,6 +163,22 @@ def add_prelaunch_to_launch_options(check_only=False):
     return changed
 
 
+def ensure_language_arg(launch_options: str, locale: str) -> str:
+    """Return launch options with exactly one ``-language <locale>`` argument.
+
+    Steam on Linux executes launch options through ``/bin/sh -c`` whenever they
+    use ``%command%``. Putting ``-language`` before environment assignments or a
+    wrapper (e.g. ``-language dutch __NV_PRIME... gamemoderun %command%``) makes
+    bash treat the string as its own command-line options and the game exits
+    immediately. Keep the language argument after ``%command%`` in that case,
+    and prepend it only for plain argument lists without ``%command%``.
+    """
+    cleaned = remove_lang_args(launch_options or "").strip()
+    if "%command%" in cleaned:
+        return f"{cleaned} -language {locale}".strip()
+    return f"-language {locale} {cleaned}".strip()
+
+
 def fix_launch_options(check_only=False):
     """Ensure every selected account uses ``-language <resolved locale>`` for Dota 2."""
     steam_ids = _selected_steam_ids()
@@ -184,7 +200,8 @@ def fix_launch_options(check_only=False):
         if app_entry is None:
             continue
         launch_options = launch_options or ""
-        if f"-language {locale}" not in launch_options or launch_options.count("-language") >= 2:
+        expected_options = ensure_language_arg(launch_options, locale)
+        if expected_options != launch_options:
             if check_only:
                 return True
             user_name = "?"
@@ -193,8 +210,7 @@ def fix_launch_options(check_only=False):
                     user_name = user["name"]
                     break
             output.add_text("&discrepancy_launch_options", user_name, locale, indent=True)
-            cleaned = remove_lang_args(launch_options).strip()
-            app_entry["LaunchOptions"] = f"-language {locale} {cleaned}".strip()
+            app_entry["LaunchOptions"] = expected_options
             try:
                 with utils.open_utf8R(vdf_path, "w") as file:
                     vdf.dump(data, file, pretty=True)

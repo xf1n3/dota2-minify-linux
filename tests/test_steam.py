@@ -82,6 +82,17 @@ def test_language_arg_helpers():
     assert steam.remove_specific_lang_arg("-language english -language russian -novid", "english") == (
         "-language russian -novid"
     )
+    assert steam.ensure_language_arg("-novid -console", "dutch") == "-language dutch -novid -console"
+    assert steam.ensure_language_arg("gamemoderun %command% -vulkan", "dutch") == (
+        "gamemoderun %command% -vulkan -language dutch"
+    )
+    # env assignments + wrapper before %command% must stay at the start of the shell command
+    wrapped = "__NV_PRIME_RENDER_OFFLOAD=1 gamemoderun %command% -vulkan -novid"
+    assert steam.ensure_language_arg(wrapped, "dutch") == f"{wrapped} -language dutch"
+    # legacy broken option gets moved after %command% instead of staying in front of the wrapper
+    broken = "-language dutch __NV_PRIME_RENDER_OFFLOAD=1 gamemoderun %command% -vulkan -novid"
+    assert steam.ensure_language_arg(broken, "dutch") == f"{wrapped} -language dutch"
+    assert steam.ensure_language_arg(f"{wrapped} -language dutch", "dutch") == f"{wrapped} -language dutch"
 
 
 def test_get_steam_accounts_and_id_conversions(steam_env):
@@ -103,7 +114,7 @@ def test_fix_launch_options_all_accounts(steam_env, monkeypatch):
     fixed = steam.fix_launch_options()
     assert set(fixed) == {"111", "222"}
     assert _read_launch(steam_env, "111") == "-language dutch -novid -console"
-    assert _read_launch(steam_env, "222") == "-language dutch gamemoderun %command% -vulkan"
+    assert _read_launch(steam_env, "222") == "gamemoderun %command% -vulkan -language dutch"
     assert steam.fix_launch_options(check_only=True) in (False, [])
     assert "dutch" in _read_launch(steam_env, "111")
 
