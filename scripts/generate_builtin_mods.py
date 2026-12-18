@@ -2765,8 +2765,7 @@ DOTAHeroStatue.Visible {
   background-color: <&transparent_hud_color_80>;
 }
 
-#lower_hud,
-#minimap_container {
+#minimap_block {
   background-color: <&transparent_hud_color_40>;
 }
 
@@ -2786,7 +2785,7 @@ DOTAHeroStatue.Visible {
   background-image: none;
 }
 
-DOTATopBar {
+.TopBarBackground {
   background-color: <&transparent_hud_color_d8>;
 }
 

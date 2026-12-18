@@ -378,6 +378,9 @@ _BUILTIN_MOD_UPGRADES = {
     'Transparent HUD/notes.md': {
         '9277478974741c9e54eacc2203367eb8fc3d40e147fcc785c1aa2106ee23fbc0',
     },
+    'Transparent HUD/styling.css': {
+        '4f100c4e285e76c0e0ce941f147413f33872d4bfbb205873e987e3dd780b817d',
+    },
     'Tree Mod/notes.md': {
         '43b092466c06933bddb4c188a8f6875efc971f30ecff91407060b819f5d24ce9',
     },

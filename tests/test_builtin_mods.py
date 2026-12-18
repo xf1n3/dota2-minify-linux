@@ -207,3 +207,15 @@ def test_shipped_asset_files():
     for filename in ("index.html", "styles.css", "app.js", "api.js", "icons.js", "markdown.js"):
         assert (web / filename).is_file(), filename
     assert (Path(base.locales_dir) / "en.json").is_file()
+
+
+def test_transparent_hud_does_not_paint_full_width_bands():
+    css = (Path(base.builtin_mods_dir) / "Transparent HUD" / "styling.css").read_text(encoding="utf-8")
+    assert "DOTATopBar {\n  background-color:" not in css
+    assert "#lower_hud,\n#minimap_container {\n  background-color:" not in css
+    assert ".TopBarBackground {\n  background-color:" in css
+    assert "#minimap_block {\n  background-color:" in css
+
+
+def test_transparent_hud_migration_covers_previously_shipped_css():
+    assert '4f100c4e285e76c0e0ce941f147413f33872d4bfbb205873e987e3dd780b817d' in utils._BUILTIN_MOD_UPGRADES["Transparent HUD/styling.css"]
