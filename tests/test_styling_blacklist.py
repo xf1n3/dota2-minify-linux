@@ -88,6 +88,11 @@ def blacklist_env(tmp_path, monkeypatch, isolated_base):
                 "particles/other/three.vpcf_c",
                 "materials/test/tex.vtex_c",
                 "panorama/styles/x.vcss_c",
+                "models/props_nature/tree.vmdl_c",
+                "models/props_nature/extra/leaf.vmat_c",
+                "models/props_nature_extra/other.vmdl_c",
+                "particles/models/props_nature/snapshot.vsnap_c",
+                "sounds/items/river_paint.vsnd_c",
             ]
         )
         + "\n",
@@ -135,6 +140,36 @@ def test_blacklist_processes_literals_patterns_conditions_and_exclusions(blackli
     assert open(os.path.join(out, "panorama/styles/x.vcss_c"), "rb").read() == open(blank, "rb").read()
     warnings = open(base.log_warnings, encoding="utf-8").read()
     assert "Invalid Extension" in warnings and "invalid/not_blank.txt" in warnings
+
+
+def test_blacklist_anchors_directory_prefixes_and_handles_exact_file_targets(blacklist_env):
+    out, tmp_path = blacklist_env
+    bl = tmp_path / "blacklist.txt"
+    bl.write_text(
+        ">>models/props_nature\n"
+        ">>sounds/items/river_paint.vsnd_c\n"
+        "**particles/models/.*\\.vsnap_c\n",
+        encoding="utf-8",
+    )
+    blacklist.process(
+        str(bl),
+        "TestMod",
+        [".vsnd_c", ".vpcf_c", ".vtex_c", ".vcss_c", ".vmdl_c", ".vmat_c"],
+        mod_cfg={},
+        mod_settings={},
+    )
+    copied = set()
+    for root, _dirs, files in os.walk(out):
+        for f in files:
+            copied.add(os.path.relpath(os.path.join(root, f), out).replace("\\", "/"))
+    assert "models/props_nature/tree.vmdl_c" in copied
+    assert "models/props_nature/extra/leaf.vmat_c" in copied
+    assert "sounds/items/river_paint.vsnd_c" in copied
+    # ">>models/props_nature" must not match "particles/models/..." or a sibling prefix.
+    assert "particles/models/props_nature/snapshot.vsnap_c" not in copied
+    assert "models/props_nature_extra/other.vmdl_c" not in copied
+    # matched files with an unsupported extension are skipped cleanly
+    assert not os.path.exists(base.log_warnings)
 
 
 def test_blacklist_condition_false_skips_block(blacklist_env):

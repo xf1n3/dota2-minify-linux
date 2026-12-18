@@ -1,6 +1,7 @@
 """blacklist.txt processing: replace game files with blank compiled placeholders."""
 
 import os
+import re
 import shutil
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
@@ -36,11 +37,16 @@ def process_dir(index, line, folder):
     expression = line
     if expression.startswith(("**", "*-")):
         expression = expression[2:]
-    if expression.startswith(">>"):
-        expression = expression[2:] + "/"
+        pattern = expression
+    elif expression.startswith(">>"):
+        path = expression[2:].rstrip("/")
+        # ``>>`` is a literal directory (or file) path, not a regex substring.
+        # Anchor it so e.g. ``models/foo`` does not also match ``particles/models/foo``.
+        expression = path + "/"
+        pattern = re.escape(path) + r"(?:/|$)"
     else:
-        expression = expression
-    data = _search_pak(expression)
+        pattern = expression
+    data = _search_pak(pattern)
     if not data:
         log.write_warning(
             f"[Directory Not Found] Could not find '{expression}' in pak01_dir.vpk -> mods/{folder}/blacklist.txt [line: {index + 1}]"
@@ -77,21 +83,27 @@ def process(blacklist_txt, folder, blank_file_extensions, mod_cfg=None, mod_sett
                     f"[Invalid Extension] '{line}' in 'mods/{folder}/blacklist.txt' [line: {index + 1}] does not end in one of the valid extensions -> {blank_file_extensions}"
                 )
 
-    blacklist_data = [item for item in blacklist_data if item not in blacklist_data_exclusions]
+    blacklist_data = list(
+        dict.fromkeys(item for item in blacklist_data if item not in blacklist_data_exclusions)
+    )
+    blank_files = {
+        extension: os.path.join(base.blank_files_dir, f"blank{extension}")
+        for extension in blank_exts
+    }
 
     def copy_blank_file(line):
         line = line.strip()
         path, extension = os.path.splitext(line)
+        template = blank_files.get(extension)
+        if not template or not os.path.isfile(template):
+            # Directory/regex rules can match files with extensions we have no
+            # blank placeholder for (e.g. .vsnap_c); leave them untouched.
+            return
         fs.create_dirs(os.path.join(constants.minify_dota_compile_output_path, os.path.dirname(path)))
-        try:
-            shutil.copy(
-                os.path.join(base.blank_files_dir, f"blank{extension}"),
-                os.path.join(constants.minify_dota_compile_output_path, path + extension),
-            )
-        except FileNotFoundError:
-            log.write_warning(
-                f"[Invalid Extension] '{line}' in 'mods/{folder}/blacklist.txt' does not end in one of the valid extensions -> {blank_file_extensions}"
-            )
+        shutil.copy(
+            template,
+            os.path.join(constants.minify_dota_compile_output_path, path + extension),
+        )
 
     with ThreadPoolExecutor(max_workers=min(16, (os.cpu_count() or 4) + 4)) as executor:
         list(executor.map(copy_blank_file, blacklist_data))

@@ -2973,7 +2973,7 @@ def gen_asset_mods():
                     "models/effects/waterfall_contact_radial_01.vmdl_c",
                     "models/effects/waterfall_pour_splash_00.vmdl_c",
                     ">>sounds/physics/footsteps/common",
-                    ">>sounds/items/river_paint.vsnd_c",
+                    "sounds/items/river_paint.vsnd_c",
                     "",
                 ]
             )
