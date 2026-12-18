@@ -25,7 +25,16 @@ def note(en: str, ru: str) -> str:
     return f"<!-- lang:en -->\n\n{en.strip()}\n\n<!-- lang:ru -->\n\n{ru.strip()}\n"
 
 
+MOD_NOTES_PATH = ROOT / "scripts" / "mod_notes.json"
+try:
+    MOD_NOTES = json.loads(MOD_NOTES_PATH.read_text(encoding="utf-8")) if MOD_NOTES_PATH.is_file() else {}
+except (OSError, json.JSONDecodeError):
+    MOD_NOTES = {}
+
+
 def write_mod(name: str, files: dict[str, str], manifest: dict | None = None, notes: dict[str, str] | None = None):
+    if name in MOD_NOTES:
+        notes = {"en": MOD_NOTES[name].get("en", ""), "ru": MOD_NOTES[name].get("ru", "")}
     folder = MODS / name
     if folder.exists():
         shutil.rmtree(folder)

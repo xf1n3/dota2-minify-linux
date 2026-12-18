@@ -1,15 +1,15 @@
 <!-- lang:en -->
 
-Internal developer helper that adds a small Panorama XML inspector to the main menu.
+Internal developer tool that adds a small Panorama XML inspector to the main menu.
 
-- Hidden from the mod grid (visual: false).
-- Adds an `<XML>` button that dumps the dashboard panel tree into a read-only text box.
-- Requires Workshop Tools.
+- Hidden from the mod list.
+- Adds an **XML** button that shows the dashboard panel tree in a read-only text box.
+- Requires Workshop Tools; intended for debugging interface mods, not normal play.
 
 <!-- lang:ru -->
 
 Внутренний инструмент разработчика: добавляет небольшой XML-инспектор Panorama в главное меню.
 
-- Скрыт из сетки модов (visual: false).
-- Добавляет кнопку `<XML>`, которая выводит дерево панелей дашборда в текстовое поле.
-- Требует Workshop Tools.
+- Скрыт из списка модов.
+- Добавляет кнопку **XML**, которая показывает дерево панелей дашборда в текстовом поле только для чтения.
+- Требует Workshop Tools; нужен для отладки интерфейсных модов, а не для обычной игры.

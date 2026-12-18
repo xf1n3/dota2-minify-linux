@@ -1,11 +1,15 @@
 <!-- lang:en -->
 
-Disables rain particles and rain thunder ambience.
+Disables rain visuals and rain thunder ambience.
 
-- Blanks `particles/rain_fx` and the five rain_thunder soundscapes.
+- Removes rain particle effects.
+- Mutes the thunder soundscapes that play with rain.
+- Works without Workshop Tools.
 
 <!-- lang:ru -->
 
-Отключает частицы дождя и гром в звуках окружения.
+Отключает визуал дождя и гром в звуках окружения.
 
-- Очищает `particles/rain_fx` и пять звуков rain_thunder.
+- Убирает частицы дождя.
+- Отключает звуки грома, которые играют вместе с дождём.
+- Работает без Workshop Tools.

@@ -1,15 +1,17 @@
 <!-- lang:en -->
 
-Removes the river visuals and replaces the water materials and sounds with blank ones.
+Removes the river's water visuals and sound effects for a cleaner map and a little extra FPS.
 
-- Blanked water/river materials, splash particles and footstep sounds are applied immediately.
-- The 14 compiled replacement files are downloaded on the first patch from the project asset pack or the upstream release.
+- Makes river water, splash effects and river footstep sounds blank and silent.
+- Some compiled replacement files are downloaded on the first patch and cached locally; internet is needed the first time.
 - Conflicts with other river mods.
+- Works without Workshop Tools.
 
 <!-- lang:ru -->
 
-Убирает визуал реки и заменяет водные материалы и звуки пустыми.
+Убирает визуал воды и звуки реки для более чистой карты и небольшой прибавки к FPS.
 
-- Очищенные водные материалы, частицы брызг и звуки шагов применяются сразу.
-- 14 скомпилированных файлов замены скачиваются при первом патче из пака ресурсов проекта или релиза upstream.
+- Вода в реке, брызги и звуки шагов по реке становятся пустыми и беззвучными.
+- Часть скомпилированных файлов скачивается при первом патче и кэшируется; в первый раз нужен интернет.
 - Конфликтует с другими модами реки.
+- Работает без Workshop Tools.

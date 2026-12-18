@@ -1,13 +1,15 @@
 <!-- lang:en -->
 
-Silences taunt sounds.
+Silences hero taunt sounds.
 
-- Pattern rule: every `*.vsnd_c` with `taunt` in the name.
-- Great for a quieter lane.
+- Removes sound effects whose names contain `taunt`, covering taunts for all heroes.
+- Useful for a calmer lane and fewer audio distractions.
+- Works without Workshop Tools.
 
 <!-- lang:ru -->
 
-Отключает звуки насмешек (taunt).
+Отключает звуки насмешек героев.
 
-- Правило-шаблон: все `*.vsnd_c` с `taunt` в имени.
-- Помогает сделать линию тише.
+- Убирает звуки, в названии которых есть `taunt`, — это покрывает насмешки всех героев.
+- Помогает сделать линию спокойнее и убрать лишние звуковые отвлечения.
+- Работает без Workshop Tools.

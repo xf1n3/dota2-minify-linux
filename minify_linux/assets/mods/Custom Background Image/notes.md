@@ -2,14 +2,16 @@
 
 Replaces the main menu, dashboard, pregame and loadout backgrounds with your own image.
 
-- In **Settings -> Custom Background Image** press **Choose background image** and pick a PNG, JPG or WebP.
-- Non-PNG images are converted with ImageMagick (`magick`) during patching; JPG/WebP need the `imagemagick` package.
-- The image is compiled into `panorama/images/backgrounds/background.png`, so Workshop Tools are required.
+- In the mod settings click **Choose background image** and select a PNG, JPG or WebP file.
+- JPG/WebP images are converted with ImageMagick (`magick`); install `imagemagick` if it is missing.
+- Requires Workshop Tools, because the image is compiled into the game's Panorama backgrounds.
+- Backgrounds from other background mods will be replaced.
 
 <!-- lang:ru -->
 
-Заменяет фон главного меню, дашборда, прегейма и загрузки на вашу картинку.
+Заменяет фон главного меню, дашборда, экрана перед матчем и экипировки на вашу картинку.
 
-- В **Настройки -> Custom Background Image** нажмите **Choose background image** и выберите PNG, JPG или WebP.
-- Не-PNG изображения конвертируются через ImageMagick (`magick`) во время патчинга; для JPG/WebP нужен пакет `imagemagick`.
-- Картинка компилируется в `panorama/images/backgrounds/background.png`, поэтому нужны Workshop Tools.
+- В настройках мода нажмите **Choose background image** и выберите файл PNG, JPG или WebP.
+- JPG/WebP конвертируются через ImageMagick (`magick`); если его нет, установите пакет `imagemagick`.
+- Требует Workshop Tools, так как картинка компилируется в фоны Panorama.
+- Фоны из других модов фона будут заменены.

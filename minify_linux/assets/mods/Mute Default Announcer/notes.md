@@ -2,12 +2,14 @@
 
 Silences the default Dota 2 announcer.
 
-- Only mutes the `sounds/vo/announcer` folder, so custom announcer packs still work.
+- Only standard announcer voice lines are muted; custom announcer packs from other mods keep working.
 - Conflicts with other mods in the announcers category.
+- Works without Workshop Tools.
 
 <!-- lang:ru -->
 
 Отключает стандартного аннонсера Dota 2.
 
-- Отключает только папку `sounds/vo/announcer`, поэтому пользовательские паки аннонсеров работают.
-- Конфликтует с другими модами категории announcers.
+- Отключаются только стандартные реплики аннонсера; пользовательские паки аннонсеров из других модов продолжают работать.
+- Конфликтует с другими модами категории аннонсеров.
+- Работает без Workshop Tools.

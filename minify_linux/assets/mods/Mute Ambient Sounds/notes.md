@@ -1,13 +1,15 @@
 <!-- lang:en -->
 
-Mutes looping ambient soundscapes (birds, bats, water, spawn loops).
+Mutes the looping background sounds of the map, such as birds, bats, water and spawn loops.
 
-- Keeps game sounds and voice lines untouched; only ambience is silenced.
-- Helps hear footsteps and spell cues.
+- Only ambient soundscapes are silenced; hero voices, abilities and interface sounds still play.
+- Makes footsteps and spell sounds easier to hear.
+- Works without Workshop Tools.
 
 <!-- lang:ru -->
 
-Отключает зацикленные звуки окружения (птицы, мыши, вода, спавн-лупы).
+Отключает зацикленные фоновые звуки карты: птиц, мышей, воду и звуки спавна.
 
-- Игровые звуки и озвучка не трогаются; отключается только эмбиент.
-- Помогает слышать шаги и звуки способностей.
+- Отключается только эмбиент; голоса героев, способности и звуки интерфейса остаются.
+- Шаги и звуки способностей становится легче расслышать.
+- Работает без Workshop Tools.

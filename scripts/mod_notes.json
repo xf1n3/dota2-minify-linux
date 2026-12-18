@@ -1,0 +1,146 @@
+{
+  "#base": {
+    "en": "System mod that is always enabled. Adds a small dota2-minify-linux credits panel to the Dota 2 credits page.\n\n- Always on and cannot be turned off in the mod list.\n- Only changes the credits page; it does not affect gameplay.\n- Uses CSS/XML injection when Workshop Tools are available and is skipped otherwise.",
+    "ru": "Системный мод, который всегда включён. Добавляет небольшую панель с информацией о dota2-minify-linux на страницу титров Dota 2.\n\n- Всегда активен, его нельзя выключить в списке модов.\n- Меняет только страницу титров и не влияет на геймплей.\n- Использует CSS/XML, если доступны Workshop Tools; без них просто пропускается."
+  },
+  "#DevTools": {
+    "en": "Internal developer tool that adds a small Panorama XML inspector to the main menu.\n\n- Hidden from the mod list.\n- Adds an **XML** button that shows the dashboard panel tree in a read-only text box.\n- Requires Workshop Tools; intended for debugging interface mods, not normal play.",
+    "ru": "Внутренний инструмент разработчика: добавляет небольшой XML-инспектор Panorama в главное меню.\n\n- Скрыт из списка модов.\n- Добавляет кнопку **XML**, которая показывает дерево панелей дашборда в текстовом поле только для чтения.\n- Требует Workshop Tools; нужен для отладки интерфейсных модов, а не для обычной игры."
+  },
+  "#English Fix": {
+    "en": "Internal helper that makes the English game language work through Dota 2's `dota_dutch` override folder.\n\n- Turned on automatically when the game language is set to English.\n- Copies English localization files into the patch as Dutch overrides and updates loose locale files when needed.\n- Uninstalling restores the loose localization files from the backup.",
+    "ru": "Внутренний помощник, который включает английский язык игры через папку-переопределение `dota_dutch`.\n\n- Включается автоматически, когда язык игры — английский.\n- Копирует английские файлы локализации в патч как голландские переопределения и при необходимости обновляет файлы на диске.\n- При удалении восстанавливает файлы локализации из резервной копии."
+  },
+  "Auto Accept Match": {
+    "en": "Automatically presses **Accept** when a match is found, so you do not miss the ready check.\n\n- Set the delay in **Settings → Minify → Auto Accept Match**: `0` accepts instantly, `40` disables auto-accept.\n- Requires Workshop Tools because it adds a Panorama script and an XML patch.\n- Only affects the accept button; it does not search for matches for you.",
+    "ru": "Автоматически нажимает **«Принять»**, когда найдена игра, чтобы вы не пропустили подтверждение матча.\n\n- Задержка настраивается в **Настройки → Minify → Auto Accept Match**: `0` принимает мгновенно, `40` отключает автоподтверждение.\n- Требует Workshop Tools, так как добавляет скрипт Panorama и патч XML.\n- Влияет только на кнопку принятия; поиск матча за вас не запускает."
+  },
+  "Custom Background Image": {
+    "en": "Replaces the main menu, dashboard, pregame and loadout backgrounds with your own image.\n\n- In the mod settings click **Choose background image** and select a PNG, JPG or WebP file.\n- JPG/WebP images are converted with ImageMagick (`magick`); install `imagemagick` if it is missing.\n- Requires Workshop Tools, because the image is compiled into the game's Panorama backgrounds.\n- Backgrounds from other background mods will be replaced.",
+    "ru": "Заменяет фон главного меню, дашборда, экрана перед матчем и экипировки на вашу картинку.\n\n- В настройках мода нажмите **Choose background image** и выберите файл PNG, JPG или WebP.\n- JPG/WebP конвертируются через ImageMagick (`magick`); если его нет, установите пакет `imagemagick`.\n- Требует Workshop Tools, так как картинка компилируется в фоны Panorama.\n- Фоны из других модов фона будут заменены."
+  },
+  "Custom Background Video": {
+    "en": "Plays your own video as an animated background in the main menu and dashboard.\n\n- In the mod settings click **Choose background video** and select an MP4 or WebM file.\n- MP4 videos are converted to WebM (VP9) with FFmpeg during patching; install `ffmpeg` if it is missing.\n- **Stretch video width** and **Stretch video height** control whether the video fills the screen.\n- Requires Workshop Tools because it injects a Movie element through XML.",
+    "ru": "Проигрывает ваше видео как анимированный фон главного меню и дашборда.\n\n- В настройках мода нажмите **Choose background video** и выберите файл MP4 или WebM.\n- MP4 конвертируется в WebM (VP9) через FFmpeg во время патчинга; если FFmpeg нет, установите пакет `ffmpeg`.\n- **Stretch video width** и **Stretch video height** отвечают за растягивание видео на весь экран.\n- Требует Workshop Tools, так как добавляет элемент Movie через XML."
+  },
+  "Custom Cursor": {
+    "en": "Changes how the Dota 2 cursor looks and how big it is, without editing game files by hand.\n\n- **Cursor size** changes the on-screen cursor scale, and **Auto-scale cursor with resolution** lets the game scale it automatically.\n- **Xcursor theme name or folder** accepts a theme name (for example `catppuccin-latte-dark-cursors`), a theme folder or its `cursors` folder. You can also click **Choose Xcursor theme folder**.\n- **Cursor art zoom** makes the converted arrow image larger or smaller inside each cursor size.\n- Theme conversion needs `python-pillow` and `xcur2png`; original cursor files are backed up and restored on uninstall.\n- Press **Apply patch** and fully restart Dota 2 to see the changes.",
+    "ru": "Меняет вид и размер курсора Dota 2 без ручного редактирования файлов игры.\n\n- **Размер курсора** меняет масштаб курсора на экране, а **Автоматически масштабировать курсор под разрешение** позволяет игре подбирать размер самой.\n- **Название или папка темы Xcursor** принимает название темы (например `catppuccin-latte-dark-cursors`), папку темы или её подпапку `cursors`. Также можно нажать **Выбрать папку темы Xcursor**.\n- **Масштаб изображения курсора** увеличивает или уменьшает саму картинку стрелки внутри каждого размера курсора.\n- Для конвертации темы нужны `python-pillow` и `xcur2png`; оригинальные файлы курсоров сохраняются в резервную копию и восстанавливаются при удалении.\n- Нажмите **Применить патч** и полностью перезапустите Dota 2, чтобы увидеть изменения."
+  },
+  "Custom Fonts": {
+    "en": "Replaces the fonts used by the Dota 2 interface with a font you like.\n\n- Type one or more system font names into **System font name(s)** (comma-separated fallbacks work), or click **Choose custom font file** to use a `.ttf`/`.otf` file.\n- System fonts are found through `fc-match`, so install the font first (for example `sudo pacman -S ttf-jetbrains-mono`).\n- Original fonts are backed up and restored when you uninstall the mod.\n- Works without Workshop Tools: the patched fonts are written directly into the game folder.",
+    "ru": "Заменяет шрифты интерфейса Dota 2 на выбранный вами шрифт.\n\n- Введите название системного шрифта в **System font name(s)** (можно указать несколько через запятую как запасные) или нажмите **Choose custom font file**, чтобы выбрать файл `.ttf`/`.otf`.\n- Системные шрифты ищутся через `fc-match`, поэтому сначала установите шрифт (например, `sudo pacman -S ttf-jetbrains-mono`).\n- Оригинальные шрифты сохраняются в резервную копию и восстанавливаются при удалении мода.\n- Работает без Workshop Tools: изменённые шрифты записываются прямо в папку игры."
+  },
+  "Custom Hero Grids": {
+    "en": "Adds ready-made hero grid layouts from the public `Egezenn/dota2-precompiled-grids` project to your Dota 2 account.\n\n- Click **Fetch latest remote grids** in the mod settings to import them right away.\n- Imported layouts are marked with ` #dota2-minify-linux`, so you can tell them apart and remove them cleanly.\n- The active Steam account is selected in the application settings.\n- While the mod is enabled, the prelaunch check downloads newer grid releases automatically when available.",
+    "ru": "Добавляет готовые раскладки героев из публичного проекта `Egezenn/dota2-precompiled-grids` в ваш аккаунт Dota 2.\n\n- Нажмите **Fetch latest remote grids** в настройках мода, чтобы импортировать раскладки сразу.\n- Импортированные раскладки получают пометку ` #dota2-minify-linux`, чтобы их было легко отличить и аккуратно удалить.\n- Активный аккаунт Steam выбирается в настройках приложения.\n- Пока мод включён, проверка перед запуском игры автоматически скачивает новые версии раскладок, если они появились."
+  },
+  "Dark Terrain": {
+    "en": "Replaces the standard map landscape with a dark, high-contrast version so heroes and effects are easier to see.\n\n- Changes terrain textures, dark water, team logos and fog.\n- The compiled assets are downloaded on the first patch and then cached; internet is needed the first time.\n- Use it with the in-game **default** terrain. Conflicts with other terrain mods.\n\n> [!NOTE]\n> If the map looks wrong after a Dota update, run the patch again so the assets are refreshed.",
+    "ru": "Заменяет стандартный ландшафт карты на тёмный контрастный вариант, чтобы герои и эффекты были заметнее.\n\n- Меняет текстуры земли, делает воду тёмной, добавляет логотипы команд и более тёмный туман.\n- Скомпилированные файлы скачиваются при первом патче и затем берутся из кэша; в первый раз нужен интернет.\n- Используйте со стандартным ландшафтом в настройках игры. Конфликтует с другими модами ландшафта.\n\n> [!NOTE]\n> Если после обновления Dota карта выглядит неправильно, запустите патч ещё раз, чтобы обновить файлы мода."
+  },
+  "Minify Base Attacks": {
+    "en": "Lets you hide basic attack projectiles and trails for maximum FPS, but keeps them visible by default.\n\n- **Hide base attack projectiles** is off by default, so ranged hero attacks stay easy to see. Turn it on only if you want them hidden.\n- When enabled, normal attack projectile effects are removed, which can make ranged attacks hard to follow in fights.\n- Works without Workshop Tools.",
+    "ru": "Позволяет скрыть снаряды и следы обычных атак для максимального FPS, но по умолчанию оставляет их видимыми.\n\n- **Hide base attack projectiles** по умолчанию выключено, чтобы дальние атаки героев было легко видеть. Включайте, только если действительно хотите их скрыть.\n- При включении эффекты снарядов обычных атак убираются, из-за чего в драках может быть трудно следить за дальними атаками.\n- Работает без Workshop Tools."
+  },
+  "Minify Spells & Items": {
+    "en": "Reduces the visual clutter of ability and item effects to make team fights cleaner and faster.\n\n- Hides most particle effects for abilities, items and cosmetic item effects.\n- **Keep TP scroll / teleport effects visible** is on by default, so you can always see teleports. Turn it off if you want all item effects hidden too.\n- Some ability or item visuals will look simpler or disappear; this is intended for performance.\n- Works without Workshop Tools.",
+    "ru": "Уменьшает визуальный шум от способностей и предметов, чтобы драки были чище и быстрее.\n\n- Скрывает большую часть частиц способностей, предметов и косметических эффектов предметов.\n- **Keep TP scroll / teleport effects visible** включено по умолчанию, чтобы телепорты всегда были видны. Снимите галочку, если хотите скрыть и их.\n- Некоторые эффекты способностей и предметов станут проще или исчезнут — это сделано ради производительности.\n- Работает без Workshop Tools."
+  },
+  "Misc Optimization": {
+    "en": "Disables ambient world particles that add little to gameplay and cost FPS.\n\n- **Disable courier particles** hides courier effects (on by default).\n- **Disable event particles** hides event and cosmetic effects (off by default).\n- Fountain, outpost, creature and base ambient particles are always reduced.\n- Only visual effects are changed; gameplay sounds and indicators are not affected.\n- Works without Workshop Tools.",
+    "ru": "Отключает фоновые частицы мира, которые мало влияют на геймплей, но снижают FPS.\n\n- **Disable courier particles** скрывает эффекты курьеров (включено по умолчанию).\n- **Disable event particles** скрывает эффекты ивентов и косметики (выключено по умолчанию).\n- Частицы фонтана, аутпостов, существ и базы сокращаются всегда.\n- Меняются только визуальные эффекты; звуки и игровые индикаторы не затрагиваются.\n- Работает без Workshop Tools."
+  },
+  "Mute Ambient Sounds": {
+    "en": "Mutes the looping background sounds of the map, such as birds, bats, water and spawn loops.\n\n- Only ambient soundscapes are silenced; hero voices, abilities and interface sounds still play.\n- Makes footsteps and spell sounds easier to hear.\n- Works without Workshop Tools.",
+    "ru": "Отключает зацикленные фоновые звуки карты: птиц, мышей, воду и звуки спавна.\n\n- Отключается только эмбиент; голоса героев, способности и звуки интерфейса остаются.\n- Шаги и звуки способностей становится легче расслышать.\n- Работает без Workshop Tools."
+  },
+  "Mute Default Announcer": {
+    "en": "Silences the default Dota 2 announcer.\n\n- Only standard announcer voice lines are muted; custom announcer packs from other mods keep working.\n- Conflicts with other mods in the announcers category.\n- Works without Workshop Tools.",
+    "ru": "Отключает стандартного аннонсера Dota 2.\n\n- Отключаются только стандартные реплики аннонсера; пользовательские паки аннонсеров из других модов продолжают работать.\n- Конфликтует с другими модами категории аннонсеров.\n- Работает без Workshop Tools."
+  },
+  "Mute Default Kill Spree Sounds": {
+    "en": "Removes the default announcer's kill-streak lines.\n\n- Useful if you want to keep the normal announcer but do not want the loud hype lines during sprees.\n- Only standard kill-streak announcer sounds are silenced; other announcer lines stay.\n- Works without Workshop Tools.",
+    "ru": "Убирает стандартные реплики аннонсера при сериях убийств.\n\n- Полезно, если стандартный аннонсер нравится, но громкие крики во время серий мешают.\n- Отключаются только стандартные звуки серий убийств; остальные реплики аннонсера остаются.\n- Работает без Workshop Tools."
+  },
+  "Mute Taunt Sounds": {
+    "en": "Silences hero taunt sounds.\n\n- Removes sound effects whose names contain `taunt`, covering taunts for all heroes.\n- Useful for a calmer lane and fewer audio distractions.\n- Works without Workshop Tools.",
+    "ru": "Отключает звуки насмешек героев.\n\n- Убирает звуки, в названии которых есть `taunt`, — это покрывает насмешки всех героев.\n- Помогает сделать линию спокойнее и убрать лишние звуковые отвлечения.\n- Работает без Workshop Tools."
+  },
+  "Mute Voice Line Sounds": {
+    "en": "Mutes hero chatter such as laughs, taunts, rival lines, chat wheel sounds and kill/win/lose voice lines, while keeping combat callouts.\n\n- **Disable all hero voice lines** mutes every hero voice folder, leaving only non-hero sounds.\n- **Mute Midway of Madness bosses** also silences boss and announcer lines from that event.\n- Works without Workshop Tools.",
+    "ru": "Отключает болтовню героев: смех, насмешки, реплики соперникам, звуки колеса чата и фразы на убийство/победу/поражение, оставляя боевые выкрики.\n\n- **Disable all hero voice lines** отключает голоса всех героев, оставляя только звуки не-героев.\n- **Mute Midway of Madness bosses** дополнительно отключает реплики боссов и аннонсера этого ивента.\n- Работает без Workshop Tools."
+  },
+  "OpenDotaGuides Guides": {
+    "en": "Installs community item builds from the public OpenDotaGuides project into Dota 2's item build list.\n\n- Click **Fetch latest guides** in the mod settings to download them immediately.\n- Your existing builds are backed up and restored when you uninstall the mod.\n- While enabled, the prelaunch check looks for a newer OpenDotaGuides release and updates the builds automatically.\n- Internet is required the first time; if the download fails, your current builds are not changed.",
+    "ru": "Устанавливает сборки предметов от сообщества из публичного проекта OpenDotaGuides в список сборок Dota 2.\n\n- Нажмите **Fetch latest guides** в настройках мода, чтобы скачать сборки сразу.\n- Ваши текущие сборки сохраняются в резервную копию и восстанавливаются при удалении мода.\n- Пока мод включён, проверка перед запуском игры ищет новый релиз OpenDotaGuides и автоматически обновляет сборки.\n- В первый раз нужен интернет; если скачивание не удалось, текущие сборки не изменятся."
+  },
+  "Remove Foliage": {
+    "en": "Removes bushes, vegetation, rocks, bones, debris and other decorative props from the map for a cleaner view and higher FPS.\n\n- Hides decorative nature, rock, debris, bone and wildlife props and their materials.\n- **Remove stairs** also hides staircase props and materials (on by default).\n- Ground and terrain textures are kept intact, so the normal map landscape still looks correct.\n- Works without Workshop Tools; the optional tree material cleanup uses Workshop Tools when available.",
+    "ru": "Убирает кусты, растительность, камни, кости, обломки и другой декоративный реквизит с карты для более чистого обзора и высокого FPS.\n\n- Скрывает декоративные объекты природы, камней, обломков, костей и живности, а также их материалы.\n- **Remove stairs** дополнительно скрывает лестницы и их материалы (включено по умолчанию).\n- Наземные и ландшафтные текстуры не затрагиваются, поэтому стандартная карта остаётся нормальной.\n- Работает без Workshop Tools; дополнительное упрощение материалов деревьев использует Workshop Tools, если они доступны."
+  },
+  "Remove Hero Renders": {
+    "en": "Hides heavy 3D hero and cosmetic models in menus and loadout screens to reduce GPU load and menu stutter.\n\n- Removes 3D previews on collection, loadout and full-set screens.\n- Useful on weaker PCs or when the menu feels slow.\n- Requires Workshop Tools because it uses CSS injection.",
+    "ru": "Скрывает тяжёлые 3D-модели героев и косметики в меню и на экранах экипировки, чтобы снизить нагрузку на видеокарту и убрать фризы в меню.\n\n- Убирает 3D-превью в коллекциях, экипировке и на экранах полных наборов.\n- Полезно на слабых компьютерах или если меню работает медленно.\n- Требует Workshop Tools, так как использует внедрение CSS."
+  },
+  "Remove Main Menu Background": {
+    "en": "Hides the animated main menu background for a clean, dark menu and lower GPU load.\n\n- Replaces the background scene with a simple blank background.\n- Conflicts with other background mods.\n- Requires Workshop Tools.",
+    "ru": "Скрывает анимированный фон главного меню для чистого тёмного меню и меньшей нагрузки на видеокарту.\n\n- Заменяет фоновую сцену на простой пустой фон.\n- Конфликтует с другими модами фона.\n- Требует Workshop Tools."
+  },
+  "Remove Pings": {
+    "en": "Removes ping sounds and optionally the ping visual effect so pings are less distracting.\n\n- **Disable ping particles** hides the ping effect on the map and in the world (on by default).\n- Ping sounds are always muted.\n- Conflicts with **Revert Ping Sounds**.\n- Works without Workshop Tools.",
+    "ru": "Убирает звуки пингов и при желании визуальный эффект пинга, чтобы они меньше отвлекали.\n\n- **Disable ping particles** скрывает эффект пинга на карте и в мире (включено по умолчанию).\n- Звуки пингов отключаются всегда.\n- Конфликтует с **Revert Ping Sounds**.\n- Работает без Workshop Tools."
+  },
+  "Remove River": {
+    "en": "Removes the river's water visuals and sound effects for a cleaner map and a little extra FPS.\n\n- Makes river water, splash effects and river footstep sounds blank and silent.\n- Some compiled replacement files are downloaded on the first patch and cached locally; internet is needed the first time.\n- Conflicts with other river mods.\n- Works without Workshop Tools.",
+    "ru": "Убирает визуал воды и звуки реки для более чистой карты и небольшой прибавки к FPS.\n\n- Вода в реке, брызги и звуки шагов по реке становятся пустыми и беззвучными.\n- Часть скомпилированных файлов скачивается при первом патче и кэшируется; в первый раз нужен интернет.\n- Конфликтует с другими модами реки.\n- Работает без Workshop Tools."
+  },
+  "Remove Showcases": {
+    "en": "Removes profile showcases and their animations for a cleaner profile page.\n\n- Separate options let you remove the player detail transition, the mini showcase and the full showcase.\n- All three options are on by default.\n- Requires Workshop Tools.",
+    "ru": "Убирает витрины профиля и связанные с ними анимации, чтобы страница профиля была чище.\n\n- Отдельными галочками можно убрать переход деталей игрока, мини-витрину и полную витрину.\n- Все три опции включены по умолчанию.\n- Требует Workshop Tools."
+  },
+  "Remove Sprays": {
+    "en": "Hides player sprays and their sound effect.\n\n- Sprays placed on the map become invisible.\n- The spray sound is muted.\n- Works without Workshop Tools.",
+    "ru": "Скрывает спреи игроков и звук их использования.\n\n- Спреи на карте становятся невидимыми.\n- Звук спрея отключается.\n- Работает без Workshop Tools."
+  },
+  "Remove Weather Effects": {
+    "en": "Disables rain visuals and rain thunder ambience.\n\n- Removes rain particle effects.\n- Mutes the thunder soundscapes that play with rain.\n- Works without Workshop Tools.",
+    "ru": "Отключает визуал дождя и гром в звуках окружения.\n\n- Убирает частицы дождя.\n- Отключает звуки грома, которые играют вместе с дождём.\n- Работает без Workshop Tools."
+  },
+  "Repopulate Unit Query HUD": {
+    "en": "Restores a fuller unit information panel: innate ability, Aghanim's status and properly aligned stats.\n\n- Updates the HUD layout files and adds refreshed compiled styles.\n- The compiled style files are downloaded on the first patch and cached locally.\n- Requires Workshop Tools.",
+    "ru": "Возвращает более полную панель информации о юните: врождённую способность, статус Аганима и ровное выравнивание характеристик.\n\n- Обновляет файлы разметки HUD и добавляет обновлённые скомпилированные стили.\n- Скомпилированные файлы стилей скачиваются при первом патче и кэшируются локально.\n- Требует Workshop Tools."
+  },
+  "Reposition & Rescale HUD": {
+    "en": "Moves and resizes HUD elements so you can arrange the interface the way you like.\n\n- Each setting accepts a CSS size such as `90%` or `100px`.\n- You can adjust the top bar, clock, minimap, lower HUD, spectator notifications and center stats separately.\n- All setting fields are in English; values use percentages or pixels.\n- Requires Workshop Tools.",
+    "ru": "Двигает и изменяет размер элементов HUD, чтобы расположить интерфейс так, как удобно вам.\n\n- Каждое значение принимает CSS-размер, например `90%` или `100px`.\n- Можно отдельно настроить верхнюю панель, часы, миникарту, нижний HUD, уведомления наблюдателя и статистику в центре.\n- Названия настроек на английском; значения задаются в процентах или пикселях.\n- Требует Workshop Tools."
+  },
+  "Revamp Hero Grid Layout": {
+    "en": "Makes the hero selection and loadout grid larger and cleaner.\n\n- **Margin between heroes** controls the space between hero cards (any CSS length, for example `4px`).\n- **Remove right-side overflow** hides the category panel that spills off the right side.\n- **Remove similar heroes** hides the similar hero suggestions.\n- Also removes hero card hover/tooltip sounds.\n- Requires Workshop Tools.",
+    "ru": "Делает сетку героев на экранах выбора и экипировки крупнее и аккуратнее.\n\n- **Margin between heroes** задаёт расстояние между карточками героев (любая CSS-длина, например `4px`).\n- **Remove right-side overflow** скрывает панель категорий, вылезающую справа.\n- **Remove similar heroes** скрывает подсказки с похожими героями.\n- Также убирает звуки наведения и подсказок на карточках героев.\n- Требует Workshop Tools."
+  },
+  "Revert Ping Sounds": {
+    "en": "Brings back the older, louder ping sounds that are easier to notice.\n\n- Replaces the new ping sounds with the classic ones and mutes the extra layered sounds.\n- The required audio files are downloaded on the first patch and cached; internet is needed the first time.\n- Conflicts with **Remove Pings**.\n- Works without Workshop Tools.",
+    "ru": "Возвращает старые, более заметные звуки пингов.\n\n- Заменяет новые звуки пингов на классические и отключает дополнительные слоистые звуки.\n- Нужные аудиофайлы скачиваются при первом патче и кэшируются; в первый раз нужен интернет.\n- Конфликтует с **Remove Pings**.\n- Работает без Workshop Tools."
+  },
+  "Show NetWorth": {
+    "en": "Shows your current net worth in the quick-stats HUD panel next to your other stats.\n\n- Adds a compiled HUD layout override to display the value.\n- The override file is downloaded on the first patch and cached; internet is needed the first time.\n- Works without Workshop Tools.",
+    "ru": "Показывает вашу текущую ценность (net worth) в панели быстрой статистики HUD рядом с остальными характеристиками.\n\n- Добавляет скомпилированное переопределение разметки HUD для отображения значения.\n- Файл скачивается при первом патче и кэшируется; в первый раз нужен интернет.\n- Работает без Workshop Tools."
+  },
+  "Stat Site Buttons": {
+    "en": "Adds Dotabuff, OpenDota and STRATZ shortcuts to the post-game screen, profile showcase and shop guide panel.\n\n- **Enable web buttons** opens the sites in your normal browser (on by default).\n- **Enable Panorama buttons** opens them in the in-game browser (off by default).\n- **Enable guide buttons** adds D2PT, Dotabuff and STRATZ hero guide links to the shop (on by default).\n- Requires Workshop Tools because it adds a Panorama script plus CSS/XML changes.",
+    "ru": "Добавляет кнопки Dotabuff, OpenDota и STRATZ на экран после матча, витрину профиля и панель гайдов в магазине.\n\n- **Enable web buttons** открывает сайты в обычном браузере (включено по умолчанию).\n- **Enable Panorama buttons** открывает их во встроенном браузере игры (выключено по умолчанию).\n- **Enable guide buttons** добавляет в магазин ссылки на гайды D2PT, Dotabuff и STRATZ по героям (включено по умолчанию).\n- Требует Workshop Tools, так как добавляет скрипт Panorama и изменения CSS/XML."
+  },
+  "Transparent HUD": {
+    "en": "Makes HUD panels semi-transparent so more of the map stays visible behind them.\n\n- Four **HUD color** settings control the opacity of different HUD layers; use the color picker or a hex RGBA value. More transparent colors let more of the map show through.\n- Removes heavy decorative backgrounds from the top bar, minimap, ability and inventory panels.\n- Conflicts with other HUD mods.\n- Requires Workshop Tools.",
+    "ru": "Делает панели HUD полупрозрачными, чтобы за ними было лучше видно карту.\n\n- Четыре настройки **HUD color** задают прозрачность разных слоёв HUD; используйте палитру или hex RGBA. Чем прозрачнее цвет, тем больше карты видно сквозь панель.\n- Убирает тяжёлые декоративные фоны верхней панели, миникарты, панелей способностей и инвентаря.\n- Конфликтует с другими HUD-модами.\n- Требует Workshop Tools."
+  },
+  "Tree Mod": {
+    "en": "Replaces tree models with simpler, less cluttered versions for better visibility and higher FPS.\n\n- Makes trees easier to see around and reduces visual obstacles.\n- The compiled models are downloaded on the first patch and cached; internet is needed the first time.\n- Conflicts with other tree mods.\n- Works without Workshop Tools.",
+    "ru": "Заменяет модели деревьев на более простые и менее загромождённые для лучшего обзора и высокого FPS.\n\n- Деревья меньше мешают обзору и создают меньше визуального шума.\n- Скомпилированные модели скачиваются при первом патче и кэшируются; в первый раз нужен интернет.\n- Конфликтует с другими модами деревьев.\n- Работает без Workshop Tools."
+  },
+  "User Styles": {
+    "en": "A grab bag of optional interface tweaks, each with its own checkbox.\n\n- Every option is off by default; read the setting labels and enable only what you want.\n- Options can hide hero portraits, filters, ads, transitions, blurs, selected friends sections and event widgets; also change item menu colors, shrink the shop, expand the pregame panel and more.\n- Changes only the interface; gameplay is not affected.\n- Requires Workshop Tools.",
+    "ru": "Набор необязательных улучшений интерфейса, каждое со своим флажком.\n\n- Все опции выключены по умолчанию; читайте названия настроек и включайте только нужное.\n- Можно скрыть портреты героев, фильтры, рекламу, переходы, размытие, часть разделов друзей и ивентовые виджеты; изменить цвета меню предметов, уменьшить магазин, расширить панель прегейма и не только.\n- Меняется только интерфейс, геймплей не затрагивается.\n- Требует Workshop Tools."
+  }
+}

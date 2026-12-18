@@ -1,17 +1,17 @@
 <!-- lang:en -->
 
-Installs community item builds from the public OpenDotaGuides project into Dota 2's itembuilds folder.
+Installs community item builds from the public OpenDotaGuides project into Dota 2's item build list.
 
-- Press **Fetch latest guides** in settings to download them immediately.
-- Your original builds are backed up in `backup/OpenDotaGuides Guides` and restored on uninstall.
-- While active, `prelaunch` checks for a newer OpenDotaGuides release and updates the builds.
-- Internet access is required the first time; a failed download leaves your builds untouched.
+- Click **Fetch latest guides** in the mod settings to download them immediately.
+- Your existing builds are backed up and restored when you uninstall the mod.
+- While enabled, the prelaunch check looks for a newer OpenDotaGuides release and updates the builds automatically.
+- Internet is required the first time; if the download fails, your current builds are not changed.
 
 <!-- lang:ru -->
 
-Устанавливает сборки предметов из публичного проекта OpenDotaGuides в папку itembuilds Dota 2.
+Устанавливает сборки предметов от сообщества из публичного проекта OpenDotaGuides в список сборок Dota 2.
 
-- Нажмите **Fetch latest guides** в настройках, чтобы скачать их сразу.
-- Оригинальные сборки сохраняются в `backup/OpenDotaGuides Guides` и восстанавливаются при удалении мода.
-- Пока мод включён, `prelaunch` проверяет новый релиз OpenDotaGuides и обновляет сборки.
-- В первый раз нужен интернет; при ошибке скачивания ваши сборки не меняются.
+- Нажмите **Fetch latest guides** в настройках мода, чтобы скачать сборки сразу.
+- Ваши текущие сборки сохраняются в резервную копию и восстанавливаются при удалении мода.
+- Пока мод включён, проверка перед запуском игры ищет новый релиз OpenDotaGuides и автоматически обновляет сборки.
+- В первый раз нужен интернет; если скачивание не удалось, текущие сборки не изменятся.

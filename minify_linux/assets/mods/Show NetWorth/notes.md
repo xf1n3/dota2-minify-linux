@@ -1,11 +1,15 @@
 <!-- lang:en -->
 
-Shows the net worth value in the quick stats HUD panel.
+Shows your current net worth in the quick-stats HUD panel next to your other stats.
 
-- Ships a compiled HUD layout override (`dota_hud_quick_stats.vxml_c`) that is downloaded on the first patch from the project asset pack or the upstream release.
+- Adds a compiled HUD layout override to display the value.
+- The override file is downloaded on the first patch and cached; internet is needed the first time.
+- Works without Workshop Tools.
 
 <!-- lang:ru -->
 
-Показывает значение net worth в панели быстрой статистики HUD.
+Показывает вашу текущую ценность (net worth) в панели быстрой статистики HUD рядом с остальными характеристиками.
 
-- Добавляет скомпилированный override разметки HUD (`dota_hud_quick_stats.vxml_c`), который скачивается при первом патче из пака ресурсов проекта или релиза upstream.
+- Добавляет скомпилированное переопределение разметки HUD для отображения значения.
+- Файл скачивается при первом патче и кэшируется; в первый раз нужен интернет.
+- Работает без Workshop Tools.

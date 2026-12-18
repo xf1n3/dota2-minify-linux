@@ -1,15 +1,15 @@
 <!-- lang:en -->
 
-Mutes hero chatter (laughs, taunts, kill/win/rival lines, chat wheel sounds) while keeping ability and combat callouts.
+Mutes hero chatter such as laughs, taunts, rival lines, chat wheel sounds and kill/win/lose voice lines, while keeping combat callouts.
 
-- **Disable all hero lines** mutes every hero voice folder under `sounds/vo/`.
-- **Mute Midway of Madness bosses** silences that event's boss and announcer voice lines.
-- Uses compact regex rules, so new heroes are covered without updates.
+- **Disable all hero voice lines** mutes every hero voice folder, leaving only non-hero sounds.
+- **Mute Midway of Madness bosses** also silences boss and announcer lines from that event.
+- Works without Workshop Tools.
 
 <!-- lang:ru -->
 
-Отключает болтовню героев (смех, насмешки, реплики на убийство/победу/соперника, звуки колеса чата), оставляя звуки способностей и боя.
+Отключает болтовню героев: смех, насмешки, реплики соперникам, звуки колеса чата и фразы на убийство/победу/поражение, оставляя боевые выкрики.
 
-- **Disable all hero lines** отключает все папки голосов героев в `sounds/vo/`.
-- **Mute Midway of Madness bosses** отключает голоса боссов и аннонсера этого ивента.
-- Используются компактные regex-правила, поэтому новые герои покрываются без обновлений.
+- **Disable all hero voice lines** отключает голоса всех героев, оставляя только звуки не-героев.
+- **Mute Midway of Madness bosses** дополнительно отключает реплики боссов и аннонсера этого ивента.
+- Работает без Workshop Tools.

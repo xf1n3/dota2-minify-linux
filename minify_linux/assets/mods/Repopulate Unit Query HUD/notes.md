@@ -1,15 +1,15 @@
 <!-- lang:en -->
 
-Brings back a richer unit query panel (innate, Aghs status, proper stat alignment).
+Restores a fuller unit information panel: innate ability, Aghanim's status and properly aligned stats.
 
-- Patches three HUD layout XML files and ships updated compiled override stylesheets.
-- The stylesheet files are fetched on first use from the project asset pack (or upstream release) because they are compiled game resources.
+- Updates the HUD layout files and adds refreshed compiled styles.
+- The compiled style files are downloaded on the first patch and cached locally.
 - Requires Workshop Tools.
 
 <!-- lang:ru -->
 
-Возвращает более информативную панель запроса юнита (врождённая способность, статус Аганима, ровное выравнивание характеристик).
+Возвращает более полную панель информации о юните: врождённую способность, статус Аганима и ровное выравнивание характеристик.
 
-- Патчит три XML-файла layout HUD и добавляет обновлённые скомпилированные таблицы стилей.
-- Файлы стилей загружаются при первом использовании из пака ресурсов проекта (или релиза upstream), так как это скомпилированные ресурсы игры.
+- Обновляет файлы разметки HUD и добавляет обновлённые скомпилированные стили.
+- Скомпилированные файлы стилей скачиваются при первом патче и кэшируются локально.
 - Требует Workshop Tools.

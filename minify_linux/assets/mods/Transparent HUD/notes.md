@@ -1,17 +1,17 @@
 <!-- lang:en -->
 
-Makes the in-game HUD panels translucent so you can see more of the map.
+Makes HUD panels semi-transparent so more of the map stays visible behind them.
 
-- Four colour settings map to different opacity layers: `*_40`, `*_80`, `*_a0` and `*_d8` (hex RGBA, e.g. `#00000080`).
-- Removes heavy decorative backgrounds (top bar, minimap, ability and inventory bevels).
+- Four **HUD color** settings control the opacity of different HUD layers; use the color picker or a hex RGBA value. More transparent colors let more of the map show through.
+- Removes heavy decorative backgrounds from the top bar, minimap, ability and inventory panels.
 - Conflicts with other HUD mods.
 - Requires Workshop Tools.
 
 <!-- lang:ru -->
 
-Делает панели игрового HUD полупрозрачными, чтобы было лучше видно карту.
+Делает панели HUD полупрозрачными, чтобы за ними было лучше видно карту.
 
-- Четыре настройки цвета соответствуют разным уровням прозрачности: `*_40`, `*_80`, `*_a0` и `*_d8` (hex RGBA, например `#00000080`).
-- Убирает тяжёлые декоративные фоны (верхняя панель, миникарта, рамки способностей и инвентаря).
+- Четыре настройки **HUD color** задают прозрачность разных слоёв HUD; используйте палитру или hex RGBA. Чем прозрачнее цвет, тем больше карты видно сквозь панель.
+- Убирает тяжёлые декоративные фоны верхней панели, миникарты, панелей способностей и инвентаря.
 - Конфликтует с другими HUD-модами.
 - Требует Workshop Tools.

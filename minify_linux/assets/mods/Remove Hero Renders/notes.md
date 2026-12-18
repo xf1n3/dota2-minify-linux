@@ -1,15 +1,15 @@
 <!-- lang:en -->
 
-Hides heavy 3D hero and cosmetic renders in the menu and loadout screens.
+Hides heavy 3D hero and cosmetic models in menus and loadout screens to reduce GPU load and menu stutter.
 
-- Collapses collection backgrounds, loadout 3D previews and full-set thumbnails.
-- Reduces menu GPU load and stutter on older hardware.
-- Requires Workshop Tools (CSS injection).
+- Removes 3D previews on collection, loadout and full-set screens.
+- Useful on weaker PCs or when the menu feels slow.
+- Requires Workshop Tools because it uses CSS injection.
 
 <!-- lang:ru -->
 
-Скрывает тяжёлые 3D-рендеры героев и косметики в меню и экране экипировки.
+Скрывает тяжёлые 3D-модели героев и косметики в меню и на экранах экипировки, чтобы снизить нагрузку на видеокарту и убрать фризы в меню.
 
-- Убирает фоны коллекций, 3D-превью экипировки и миниатюры полных наборов.
-- Снижает нагрузку на GPU и фризы в меню на старом железе.
-- Требует Workshop Tools (внедрение CSS).
+- Убирает 3D-превью в коллекциях, экипировке и на экранах полных наборов.
+- Полезно на слабых компьютерах или если меню работает медленно.
+- Требует Workshop Tools, так как использует внедрение CSS.

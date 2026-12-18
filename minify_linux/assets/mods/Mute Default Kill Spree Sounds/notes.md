@@ -1,13 +1,15 @@
 <!-- lang:en -->
 
-Removes default kill streak announcer lines.
+Removes the default announcer's kill-streak lines.
 
-- Only the `sounds/vo/announcer_killing_spree` folder is blanked.
-- Useful if you keep the default announcer but dislike kill streak hype.
+- Useful if you want to keep the normal announcer but do not want the loud hype lines during sprees.
+- Only standard kill-streak announcer sounds are silenced; other announcer lines stay.
+- Works without Workshop Tools.
 
 <!-- lang:ru -->
 
 Убирает стандартные реплики аннонсера при сериях убийств.
 
-- Очищается только папка `sounds/vo/announcer_killing_spree`.
-- Полезно, если стандартный аннонсер оставлен, но крики на сериях мешают.
+- Полезно, если стандартный аннонсер нравится, но громкие крики во время серий мешают.
+- Отключаются только стандартные звуки серий убийств; остальные реплики аннонсера остаются.
+- Работает без Workshop Tools.

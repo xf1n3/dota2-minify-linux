@@ -264,23 +264,125 @@ def _copy_overwrite_tree(src_root: str, dst_root: str, patterns: tuple[str, ...]
 # user edits, so upgrade a file only when it still matches a previously shipped
 # version byte-for-byte.
 _BUILTIN_MOD_UPGRADES = {
-    "Minify Base Attacks/blacklist.txt": {
-        "9806b04327bab5531753a6c20c2e4221525fa52e54373a00c6ebc4fd664d0b89",
+    '#DevTools/notes.md': {
+        'c61f91989cf4253cbe4334c3b7c7cf5d3d408c2f7a43983f0389c5f5da6a2588',
     },
-    "Minify Base Attacks/notes.md": {
-        "91727afd6f867afaae6eda45f7f189ed22f3b1365358f49835e9444b3edd9e77",
+    '#English Fix/notes.md': {
+        'f86f1504a0c23d13662369aa0b7709154ff551f5a48e72a06108f1020d06d714',
     },
-    "Minify Spells & Items/blacklist.txt": {
-        "9dc2d1ff97c84b474aa0862235dcd4045e3001069d6c3ab3aecc484a69ed33ea",
+    '#base/notes.md': {
+        'ede02c435cd14fda5ab11caa709327988f152a1c1fe2c9590d9cb841b9a74cd3',
     },
-    "Minify Spells & Items/notes.md": {
-        "b7c2c3fab1afaf3db9f38a81a1f7fd2032de446b4a3a14c2271727bf39164718",
+    'Auto Accept Match/notes.md': {
+        'fcf4f7d9609fe3edaa4c6df658407c30c4ce2f088a9ebefa2ce29c04e6799422',
     },
-    "Remove Foliage/blacklist.txt": {
-        "bbf46eb8c27ec00cd77d1df216a7b3658ea44dee984402e3e0b534099831bf56",
+    'Custom Background Image/notes.md': {
+        '793d1c308d57405e7260c692884d0b836daed2a8a4b8635e7556716ef5258ee5',
     },
-    "Remove Foliage/notes.md": {
-        "c1399b94ed0a6d203a3d5fb7f92cbc5f1d5fd4d02ceb7bffe959087fae123db5",
+    'Custom Background Video/notes.md': {
+        '724c3d3b5ff09450139e581f0d387b7b35dabf40d553890e5f20e105af9ea2f3',
+    },
+    'Custom Cursor/notes.md': {
+        'a14fc48d6be03e32d13e509d31718b54033e3a94258fef1653a399c07be4d715',
+    },
+    'Custom Fonts/notes.md': {
+        '48f99adc7e2114e5b0304e6991eaf290149294351c4b62509774440613f17feb',
+    },
+    'Custom Hero Grids/notes.md': {
+        '5f51b81e4b7ce8e4347cd40a5842c54f009978270d2ee5a9397d9c7aa5bf4673',
+    },
+    'Dark Terrain/notes.md': {
+        '09eaf4a8c78b0b7b65183b57b59b53b775a4767762d2b39df6a9609921bfd912',
+    },
+    'Minify Base Attacks/blacklist.txt': {
+        '9806b04327bab5531753a6c20c2e4221525fa52e54373a00c6ebc4fd664d0b89',
+    },
+    'Minify Base Attacks/notes.md': {
+        '420b841f9e87ef3eb3a87d53a01110b63bbe9f2d96e7e0fe0df930a2eec603eb',
+        '91727afd6f867afaae6eda45f7f189ed22f3b1365358f49835e9444b3edd9e77',
+    },
+    'Minify Spells & Items/blacklist.txt': {
+        '9dc2d1ff97c84b474aa0862235dcd4045e3001069d6c3ab3aecc484a69ed33ea',
+    },
+    'Minify Spells & Items/notes.md': {
+        '306be1a3ec1ce082f53f1abec2a11fa81267b08bf55de150c7bd0fd9c1a7017f',
+        'b7c2c3fab1afaf3db9f38a81a1f7fd2032de446b4a3a14c2271727bf39164718',
+    },
+    'Misc Optimization/notes.md': {
+        '83533384bc56a75e78f7e0f5f8922147e6dcb233f925190f5bdeea4cf9d181fd',
+    },
+    'Mute Ambient Sounds/notes.md': {
+        '75cf5b7fc8cc4b7a33b8984c1b30b25afbad0f233fad3fbbab7b608d1ff80813',
+    },
+    'Mute Default Announcer/notes.md': {
+        'cf39113d74c451769d2e00dd68bf64c6cde49a9bbcad5d79179fe57f17856460',
+    },
+    'Mute Default Kill Spree Sounds/notes.md': {
+        '057c36e9e29de2b0168b199290510d041aa0a94a72efed2d4cc9b143a5f39e0e',
+    },
+    'Mute Taunt Sounds/notes.md': {
+        '1be6e3819d66b203b86c3eb3c60d0d31bd76284e0a952f82a79fa42d2eaa0d79',
+    },
+    'Mute Voice Line Sounds/notes.md': {
+        'f145b3113a1ce4c2ef86bf8585e91c917c218490349f31a05afa137b81a7068e',
+    },
+    'OpenDotaGuides Guides/notes.md': {
+        '3290896c7c23e7c1656557ca6eda6f2466798f6823da2bb889870c1aab2b20e7',
+    },
+    'Remove Foliage/blacklist.txt': {
+        'bbf46eb8c27ec00cd77d1df216a7b3658ea44dee984402e3e0b534099831bf56',
+    },
+    'Remove Foliage/notes.md': {
+        '84242e07b9f7817ff1d33d99fd228d2759e526c792ad74b76ce3a1343bd6f8df',
+        'c1399b94ed0a6d203a3d5fb7f92cbc5f1d5fd4d02ceb7bffe959087fae123db5',
+    },
+    'Remove Hero Renders/notes.md': {
+        'c6947bbcca18db306a6f807991d8ee435b3641c7f069a4dc72d3609b553afff4',
+    },
+    'Remove Main Menu Background/notes.md': {
+        '017b420cb9abbdfef9d9b318e830c99423a039b126721b6e95c05e5261be9f28',
+    },
+    'Remove Pings/notes.md': {
+        '7659a2f60438caf51d8f96921485262160c76818e89115a85fffd724fe47aee2',
+    },
+    'Remove River/notes.md': {
+        'e0f713858fe77125c34b3c079fd781428b4303f2881a86a5bfd8a93905221e82',
+    },
+    'Remove Showcases/notes.md': {
+        '7634d6f9e5292f6f43d29c4996278d1227ffe0c88c48f4983fc4ed7a802fbbd3',
+    },
+    'Remove Sprays/notes.md': {
+        'af0a7f109818c98ed121c2315e3dcd468eb42b10381e0935d35a3c3451de727f',
+    },
+    'Remove Weather Effects/notes.md': {
+        'fcdcc4fb2624f8f6e87d4a93d370ab0eabc4719b3d427b5346e364ee0d88ea65',
+    },
+    'Repopulate Unit Query HUD/notes.md': {
+        '71955cea056259042a575d106ee2cd608c71b867ed95bdbfc1b5e2cec6ab0532',
+    },
+    'Reposition & Rescale HUD/notes.md': {
+        '7ceb10897220a154379b1f220ce3719b7718323af727afefe3742774bc7c5953',
+    },
+    'Revamp Hero Grid Layout/notes.md': {
+        'b0d6ea92f7dcb9f51859ab81fe5014c1b76e7047c8e1f6fa28c38e6ad328e1a3',
+    },
+    'Revert Ping Sounds/notes.md': {
+        '296e59bf78960dccdcf2c76b360dabddb72004988a98da525b21c1b7b5e5cc16',
+    },
+    'Show NetWorth/notes.md': {
+        '951a735cc27c251f964acd6fef8d8f8b36855e73485d1fad9e53898e10f825b7',
+    },
+    'Stat Site Buttons/notes.md': {
+        '761908f05c26d1df626b0ff9cce277e8e6c721e2364d3b6f3fc73191f62410a2',
+    },
+    'Transparent HUD/notes.md': {
+        '9277478974741c9e54eacc2203367eb8fc3d40e147fcc785c1aa2106ee23fbc0',
+    },
+    'Tree Mod/notes.md': {
+        '43b092466c06933bddb4c188a8f6875efc971f30ecff91407060b819f5d24ce9',
+    },
+    'User Styles/notes.md': {
+        'f4080b0f5834756a1d3740c8dca81c86b2236065d961bfe54ff87a4d854c9915',
     },
 }
 

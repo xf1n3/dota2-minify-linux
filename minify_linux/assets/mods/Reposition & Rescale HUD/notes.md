@@ -1,15 +1,17 @@
 <!-- lang:en -->
 
-Moves and rescales HUD pieces using CSS `ui-scale` values.
+Moves and resizes HUD elements so you can arrange the interface the way you like.
 
-- Every value in settings accepts a CSS size such as `90%` or `100px`.
-- Chat, top bar, clock, minimap, lower HUD, spectator toasts and center stats can be tuned independently.
+- Each setting accepts a CSS size such as `90%` or `100px`.
+- You can adjust the top bar, clock, minimap, lower HUD, spectator notifications and center stats separately.
+- All setting fields are in English; values use percentages or pixels.
 - Requires Workshop Tools.
 
 <!-- lang:ru -->
 
-Двигает и масштабирует элементы HUD через CSS-значения `ui-scale`.
+Двигает и изменяет размер элементов HUD, чтобы расположить интерфейс так, как удобно вам.
 
-- Каждое значение в настройках принимает CSS-размер, например `90%` или `100px`.
-- Чат, верхнюю панель, часы, миникарту, нижний HUD, уведомления наблюдателя и центр можно настроить отдельно.
+- Каждое значение принимает CSS-размер, например `90%` или `100px`.
+- Можно отдельно настроить верхнюю панель, часы, миникарту, нижний HUD, уведомления наблюдателя и статистику в центре.
+- Названия настроек на английском; значения задаются в процентах или пикселях.
 - Требует Workshop Tools.

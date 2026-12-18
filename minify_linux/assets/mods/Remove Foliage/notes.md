@@ -1,19 +1,17 @@
 <!-- lang:en -->
 
-Removes bushes, foliage, rocks, bones, debris, wildlife and other map clutter for a cleaner map and more FPS.
+Removes bushes, vegetation, rocks, bones, debris and other decorative props from the map for a cleaner view and higher FPS.
 
-- Uses broad directory/regex rules for `props_nature`, `props_debris`, `props_rock`, `props_bones`, `props_wildlife`, `props_tree` and their materials.
-- Keeps ground terrain textures in `materials/nature` intact so the default landscape does not turn black.
-- **Remove stairs** also hides staircase props and materials.
-- Remaps tree leaf materials so leftover trees use a simpler material.
-- Works without Workshop Tools for blacklists; `remap.json` needs Workshop Tools.
+- Hides decorative nature, rock, debris, bone and wildlife props and their materials.
+- **Remove stairs** also hides staircase props and materials (on by default).
+- Ground and terrain textures are kept intact, so the normal map landscape still looks correct.
+- Works without Workshop Tools; the optional tree material cleanup uses Workshop Tools when available.
 
 <!-- lang:ru -->
 
-Убирает кусты, листву, камни, кости, обломки, животных и другой декор карты для чистоты и FPS.
+Убирает кусты, растительность, камни, кости, обломки и другой декоративный реквизит с карты для более чистого обзора и высокого FPS.
 
-- Использует широкие правила для `props_nature`, `props_debris`, `props_rock`, `props_bones`, `props_wildlife`, `props_tree` и их материалов.
-- Сохраняет наземные текстуры ландшафта в `materials/nature`, чтобы стандартная карта не чернела.
-- **Remove stairs** также скрывает лестницы и их материалы.
-- Переназначает материалы листвы, чтобы оставшиеся деревья использовали более простой материал.
-- Блэклисты работают без Workshop Tools; для `remap.json` нужны Workshop Tools.
+- Скрывает декоративные объекты природы, камней, обломков, костей и живности, а также их материалы.
+- **Remove stairs** дополнительно скрывает лестницы и их материалы (включено по умолчанию).
+- Наземные и ландшафтные текстуры не затрагиваются, поэтому стандартная карта остаётся нормальной.
+- Работает без Workshop Tools; дополнительное упрощение материалов деревьев использует Workshop Tools, если они доступны.

@@ -1,11 +1,15 @@
 <!-- lang:en -->
 
-Hides sprays and their sound.
+Hides player sprays and their sound effect.
 
-- Blanks the `particles/sprays` folder and `sounds/misc/spraypaint.vsnd_c`.
+- Sprays placed on the map become invisible.
+- The spray sound is muted.
+- Works without Workshop Tools.
 
 <!-- lang:ru -->
 
-Скрывает спреи и звук их использования.
+Скрывает спреи игроков и звук их использования.
 
-- Очищает папку `particles/sprays` и `sounds/misc/spraypaint.vsnd_c`.
+- Спреи на карте становятся невидимыми.
+- Звук спрея отключается.
+- Работает без Workshop Tools.

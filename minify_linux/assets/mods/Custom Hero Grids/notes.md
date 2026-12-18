@@ -1,17 +1,17 @@
 <!-- lang:en -->
 
-Adds ready-made hero grid layouts from the public Egezenn/dota2-precompiled-grids project to your Dota 2 account.
+Adds ready-made hero grid layouts from the public `Egezenn/dota2-precompiled-grids` project to your Dota 2 account.
 
-- Press **Fetch latest remote grids** in settings to import them immediately.
-- Imported grids get the suffix ` #dota2-minify-linux` so they can be removed cleanly.
-- Requires a Steam account with Dota 2 data; the active account is chosen in the application settings.
-- When the mod is active, `prelaunch` checks for a newer grid release and updates your grids automatically.
+- Click **Fetch latest remote grids** in the mod settings to import them right away.
+- Imported layouts are marked with ` #dota2-minify-linux`, so you can tell them apart and remove them cleanly.
+- The active Steam account is selected in the application settings.
+- While the mod is enabled, the prelaunch check downloads newer grid releases automatically when available.
 
 <!-- lang:ru -->
 
-Добавляет готовые раскладки героев из публичного проекта Egezenn/dota2-precompiled-grids в ваш аккаунт Dota 2.
+Добавляет готовые раскладки героев из публичного проекта `Egezenn/dota2-precompiled-grids` в ваш аккаунт Dota 2.
 
-- Нажмите **Fetch latest remote grids** в настройках, чтобы импортировать их сразу.
-- Импортированные раскладки получают суффикс ` #dota2-minify-linux`, чтобы их можно было аккуратно удалить.
-- Нужен Steam-аккаунт с данными Dota 2; активный аккаунт выбирается в настройках приложения.
-- Пока мод включён, `prelaunch` проверяет новый релиз раскладок и обновляет их автоматически.
+- Нажмите **Fetch latest remote grids** в настройках мода, чтобы импортировать раскладки сразу.
+- Импортированные раскладки получают пометку ` #dota2-minify-linux`, чтобы их было легко отличить и аккуратно удалить.
+- Активный аккаунт Steam выбирается в настройках приложения.
+- Пока мод включён, проверка перед запуском игры автоматически скачивает новые версии раскладок, если они появились.
