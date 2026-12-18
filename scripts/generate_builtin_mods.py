@@ -1259,6 +1259,445 @@ if __name__ == "__main__":
     )
 
 
+def gen_custom_cursor():
+    write_mod(
+        "Custom Cursor",
+        {
+            "manifest.json": j(
+                {
+                    "category": "cursors",
+                    "settings": [
+                        {
+                            "key": "cursor_scale",
+                            "text": "&setting_cursor_scale",
+                            "type": "slider",
+                            "default": 1.5,
+                            "min": 0.5,
+                            "max": 3.0,
+                            "step": 0.05,
+                            "var_type": "float"
+                        },
+                        {
+                            "key": "auto_cursor_scale",
+                            "text": "&setting_cursor_auto_scale",
+                            "type": "checkbox",
+                            "default": False
+                        },
+                        {
+                            "key": "cursor_theme",
+                            "text": "&setting_cursor_theme",
+                            "type": "inputbox",
+                            "default": ""
+                        },
+                        {
+                            "key": "select_cursor_theme",
+                            "text": "&setting_cursor_select_theme",
+                            "type": "button"
+                        },
+                        {
+                            "key": "cursor_zoom",
+                            "text": "&setting_cursor_zoom",
+                            "type": "slider",
+                            "default": 1.0,
+                            "min": 0.5,
+                            "max": 2.0,
+                            "step": 0.05,
+                            "var_type": "float"
+                        }
+                    ],
+                }
+            ),
+            "script.py": r'''"""Configure Dota 2 cursor size/auto-scale and generate custom cursor BMPs from an Xcursor theme.
+
+Cursor size is written to ``game/dota/cfg/autoexec.cfg`` as
+``cl_auto_cursor_scale`` + ``cl_cursor_scale``. If an Xcursor theme is configured,
+its default arrow is converted into the 32 BMP files Dota 2 reads from
+``game/dota/resource/cursor`` (original files are backed up for uninstall).
+"""
+
+import os
+import re
+import shutil
+import struct
+import subprocess
+import tempfile
+
+from core import base, config, fs, output, steam
+
+DEFAULT_CURSOR_SCALE = 1.5
+DEFAULT_CURSOR_ZOOM = 1.0
+CURSOR_MARKER = "// dota2-minify-linux cursor settings"
+CONVAR_RE = re.compile(r"^\s*(cl_auto_cursor_scale|cl_cursor_scale)\b", re.IGNORECASE)
+
+# vsz index -> pixel size (Valve ships 32/48/72/96)
+SIZES = {0: 32, 1: 48, 2: 72, 3: 96}
+DARK = (0x14, 0x14, 0x1A)
+TINTS = {
+    "plain": ((0xFF, 0xFF, 0xFF), DARK),
+    "red": ((0xFF, 0x4D, 0x4D), DARK),
+    "green": ((0x7E, 0xE7, 0x87), DARK),
+}
+# dota file name -> (xcursor state, tint)
+MAPPING = {
+    "cursor_default": ("default", "plain"),
+    "cursor_default_enemy": ("default", "red"),
+    "cursor_default_team": ("default", "green"),
+    "cursor_attack_default": ("default", "red"),
+    "cursor_attack_enemy": ("default", "red"),
+    "cursor_attack_team": ("default", "green"),
+    "cursor_attack_illegal": ("default", "red"),
+    "cursor_move": ("default", "green"),
+}
+
+
+def _dota_dir() -> str:
+    library = getattr(steam, "LIBRARY", "") or config.get("steam_library") or os.path.expanduser("~/.local/share/Steam")
+    return os.path.join(str(library), "steamapps", "common", "dota 2 beta", "game", "dota")
+
+
+def _clamp_float(value, default, low, high) -> float:
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        number = default
+    if number != number or number in (float("inf"), float("-inf")):
+        number = default
+    return round(max(low, min(high, number)), 2)
+
+
+def format_number(value) -> str:
+    text = f"{float(value):.2f}".rstrip("0").rstrip(".")
+    return text or "0"
+
+
+def update_autoexec(autoexec_path: str, cursor_scale: float, auto_cursor_scale: bool) -> None:
+    """Replace cursor convars in autoexec.cfg while keeping every other line intact."""
+    lines = []
+    if os.path.isfile(autoexec_path):
+        with open(autoexec_path, encoding="utf-8", errors="replace") as handle:
+            for raw_line in handle.read().splitlines():
+                stripped = raw_line.strip()
+                if stripped == CURSOR_MARKER or CONVAR_RE.match(stripped):
+                    continue
+                lines.append(raw_line.rstrip())
+    while lines and not lines[-1].strip():
+        lines.pop()
+    lines.extend(
+        [
+            CURSOR_MARKER,
+            f"cl_auto_cursor_scale {1 if auto_cursor_scale else 0}",
+            f"cl_cursor_scale {format_number(cursor_scale)}",
+        ]
+    )
+    fs.create_dirs(os.path.dirname(autoexec_path))
+    with open(autoexec_path, "w", encoding="utf-8") as handle:
+        handle.write("\n".join(lines) + "\n")
+
+
+def resolve_theme_path(value) -> str | None:
+    """Resolve an Xcursor theme name, theme root or ``cursors`` folder to its cursors directory."""
+    if not value:
+        return None
+    raw = str(value).strip().strip('"').strip("'")
+    if not raw:
+        return None
+    raw = os.path.expanduser(raw)
+
+    def valid_cursor_dir(path: str) -> bool:
+        return os.path.isdir(path) and os.path.isfile(os.path.join(path, "default"))
+
+    if os.path.isdir(raw):
+        if valid_cursor_dir(raw):
+            return raw
+        nested = os.path.join(raw, "cursors")
+        if valid_cursor_dir(nested):
+            return nested
+        return None
+    if os.sep in raw or raw.startswith("."):
+        return None
+
+    name = raw.strip("/")
+    roots = [
+        os.path.expanduser("~/.local/share/icons"),
+        os.path.expanduser("~/.icons"),
+        "/usr/local/share/icons",
+        "/usr/share/icons",
+    ]
+    for root in roots:
+        for candidate in (os.path.join(root, name, "cursors"), os.path.join(root, name)):
+            if valid_cursor_dir(candidate):
+                return candidate
+    return None
+
+
+def _xcursor_pngs(xcursor_path: str, tmpdir: str, xcur2png: str, Image) -> dict:
+    conf_path = os.path.join(tmpdir, "out.conf")
+    subprocess.run(
+        [xcur2png, "-q", "-c", conf_path, "-d", tmpdir, xcursor_path],
+        check=True,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    pngs = {}
+    for name in os.listdir(tmpdir):
+        if not name.endswith(".png"):
+            continue
+        path = os.path.join(tmpdir, name)
+        with Image.open(path) as image:
+            pngs[image.size[0]] = path
+    return pngs
+
+
+def _pick_png(pngs: dict, size: int) -> str:
+    return pngs[min(pngs, key=lambda current: abs(current - size))]
+
+
+def _normalize_cursor(image, size: int, zoom: float, Image):
+    cursor = image.convert("RGBA")
+    if zoom != 1.0:
+        cursor = cursor.resize((round(cursor.width * zoom), round(cursor.height * zoom)), Image.LANCZOS)
+    bbox = cursor.getchannel("A").getbbox()
+    dx, dy = (bbox[0], bbox[1]) if bbox else (0, 0)
+    canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    canvas.paste(cursor, (-dx, -dy))
+    return canvas
+
+
+def _tint_cursor(image, colors, Image):
+    fill, outline = colors
+    source = image.load()
+    result = Image.new("RGBA", image.size, (0, 0, 0, 0))
+    target = result.load()
+    width, height = image.size
+    for y in range(height):
+        for x in range(width):
+            red, green, blue, alpha = source[x, y]
+            if alpha == 0:
+                continue
+            lum = (0.299 * red + 0.587 * green + 0.114 * blue) / 255.0
+            blend = min(1.0, lum ** 2.2)  # 0 = fill, 1 = outline
+            target[x, y] = (
+                round(fill[0] * (1 - blend) + outline[0] * blend),
+                round(fill[1] * (1 - blend) + outline[1] * blend),
+                round(fill[2] * (1 - blend) + outline[2] * blend),
+                alpha,
+            )
+    return result
+
+
+def _write_bmp(image, path: str) -> None:
+    """Write a 32bpp BI_RGB BMP with the same 54-byte header/row layout Valve ships."""
+    cursor = image.convert("RGBA")
+    width, height = cursor.size
+    pixels = cursor.load()
+    rows = []
+    for y in range(height - 1, -1, -1):
+        row = bytearray()
+        for x in range(width):
+            red, green, blue, alpha = pixels[x, y]
+            row += bytes((blue, green, red, alpha))
+        rows.append(bytes(row))
+    pixel_data = b"".join(rows)
+    info = struct.pack("<IiiHHIIiiII", 40, width, height, 1, 32, 0, len(pixel_data), 2835, 2835, 0, 0)
+    header = struct.pack("<2sIHHI", b"BM", 14 + len(info) + len(pixel_data), 0, 0, 14 + len(info))
+    with open(path, "wb") as handle:
+        handle.write(header + info + pixel_data)
+
+
+def _render_cursor_bmps(theme_dir: str, out_dir: str, zoom: float) -> bool:
+    try:
+        from PIL import Image
+    except ImportError:
+        output.add_text(
+            "Cursor theme generation skipped: Pillow (python-pillow) is not installed.",
+            msg_type="warning",
+            indent=True,
+        )
+        return False
+
+    xcur2png = shutil.which("xcur2png")
+    if not xcur2png:
+        output.add_text(
+            "Cursor theme generation skipped: install xcur2png to convert Xcursor themes.",
+            msg_type="warning",
+            indent=True,
+        )
+        return False
+
+    fs.create_dirs(out_dir)
+    try:
+        with tempfile.TemporaryDirectory() as temp_root:
+            cache = {}
+            for state in sorted({value[0] for value in MAPPING.values()}):
+                state_dir = os.path.join(temp_root, state)
+                os.makedirs(state_dir)
+                cache[state] = _xcursor_pngs(os.path.join(theme_dir, state), state_dir, xcur2png, Image)
+                if not cache[state]:
+                    output.add_text(f"Cursor theme state has no images: {state}", msg_type="warning", indent=True)
+                    return False
+
+            for name, (state, tint_name) in MAPPING.items():
+                for vsz, size in SIZES.items():
+                    with Image.open(_pick_png(cache[state], size)) as source_image:
+                        art = _normalize_cursor(source_image, size, zoom, Image)
+                    colored = _tint_cursor(art, TINTS[tint_name], Image)
+                    _write_bmp(colored, os.path.join(out_dir, f"{name}_vsz{vsz}.bmp"))
+    except Exception as exc:
+        output.add_text(f"Could not generate cursor from theme: {exc}", msg_type="warning", indent=True)
+        return False
+    return True
+
+
+def _files_equal(left: str, right: str) -> bool:
+    try:
+        if os.path.getsize(left) != os.path.getsize(right):
+            return False
+        with open(left, "rb") as a, open(right, "rb") as b:
+            return a.read() == b.read()
+    except OSError:
+        return False
+
+
+def main():
+    mod_dir = os.path.dirname(os.path.abspath(__file__))
+    mod_name = os.path.basename(mod_dir)
+    settings = config.get_mod(mod_name, {})
+    cursor_scale = _clamp_float(settings.get("cursor_scale", DEFAULT_CURSOR_SCALE), DEFAULT_CURSOR_SCALE, 0.1, 5.0)
+    auto_cursor_scale = bool(settings.get("auto_cursor_scale", False))
+    cursor_zoom = _clamp_float(settings.get("cursor_zoom", DEFAULT_CURSOR_ZOOM), DEFAULT_CURSOR_ZOOM, 0.25, 4.0)
+    theme_value = settings.get("cursor_theme", "")
+
+    dota_dir = _dota_dir()
+    if not os.path.isdir(dota_dir):
+        output.add_text(f"Dota 2 folder not found: {dota_dir}", msg_type="warning", indent=True)
+        return
+
+    update_autoexec(os.path.join(dota_dir, "cfg", "autoexec.cfg"), cursor_scale, auto_cursor_scale)
+    output.add_text(
+        f"Cursor size set: {format_number(cursor_scale)} (auto-scale: {'on' if auto_cursor_scale else 'off'})",
+        indent=True,
+    )
+
+    if not str(theme_value or "").strip():
+        return
+
+    theme_dir = resolve_theme_path(theme_value)
+    if not theme_dir:
+        output.add_text(
+            f"Cursor theme not found: {theme_value} (kept existing cursor files).",
+            msg_type="warning",
+            indent=True,
+        )
+        return
+
+    cursor_dir = os.path.join(dota_dir, "resource", "cursor")
+    if not os.path.isdir(cursor_dir):
+        output.add_text(f"Cursor folder not found: {cursor_dir}", msg_type="warning", indent=True)
+        return
+
+    temp_root = tempfile.mkdtemp(prefix="d2ml-cursor-")
+    try:
+        build_dir = os.path.join(temp_root, "build")
+        if not _render_cursor_bmps(theme_dir, build_dir, cursor_zoom):
+            return
+        backup_dir = os.path.join(base.base_dir, "backup", mod_name)
+        updated = 0
+        for filename in sorted(os.listdir(build_dir)):
+            source = os.path.join(build_dir, filename)
+            if not os.path.isfile(source):
+                continue
+            destination = os.path.join(cursor_dir, filename)
+            backup = os.path.join(backup_dir, filename)
+            if os.path.isfile(destination) and not os.path.exists(backup):
+                fs.create_dirs(backup_dir)
+                shutil.copy2(destination, backup)
+            if os.path.isfile(destination) and _files_equal(source, destination):
+                continue
+            shutil.copy2(source, destination)
+            updated += 1
+        if updated:
+            output.add_text(f"Installed custom cursor from theme ({updated} files updated)", msg_type="success", indent=True)
+        else:
+            output.add_text("Custom cursor files are already up to date.", indent=True)
+    finally:
+        fs.remove_path(temp_root)
+
+
+if __name__ == "__main__":
+    main()
+''',
+            "script_utility.py": r'''"""Button handler: pick a custom Xcursor theme folder for Dota 2."""
+
+import os
+
+import ui
+from core import config
+
+
+def select_cursor_theme():
+    folder = ui.pick_folder("Choose Xcursor theme folder")
+    if not folder:
+        return
+    cursor_dir = folder
+    if not os.path.isfile(os.path.join(cursor_dir, "default")):
+        nested = os.path.join(folder, "cursors")
+        if os.path.isfile(os.path.join(nested, "default")):
+            cursor_dir = nested
+        else:
+            ui.alert(
+                "This folder does not look like an Xcursor theme: missing the 'default' cursor. "
+                "Pick the theme root (for example /usr/share/icons/catppuccin-latte-dark-cursors) "
+                "or its cursors folder.",
+                msg_type="error",
+            )
+            return
+
+    mod_name = os.path.basename(os.path.dirname(os.path.abspath(__file__)))
+    settings = config.get_mod(mod_name, {})
+    settings["cursor_theme"] = folder
+    config.set_mod(mod_name, settings)
+    ui.alert(f"Cursor theme saved: {cursor_dir}. Apply the patch to update cursor files.", msg_type="success")
+''',
+            "script_uninstall.py": r'''"""Restore the original Dota 2 cursor files that Custom Cursor backed up."""
+
+import os
+import shutil
+
+from core import base, config, fs, steam
+
+
+def main():
+    mod_dir = os.path.dirname(os.path.abspath(__file__))
+    mod_name = os.path.basename(mod_dir)
+    backup_dir = os.path.join(base.base_dir, "backup", mod_name)
+    if not os.path.isdir(backup_dir):
+        return
+    library = getattr(steam, "LIBRARY", "") or config.get("steam_library") or os.path.expanduser("~/.local/share/Steam")
+    cursor_dir = os.path.join(str(library), "steamapps", "common", "dota 2 beta", "game", "dota", "resource", "cursor")
+    fs.create_dirs(cursor_dir)
+    restored = 0
+    for name in os.listdir(backup_dir):
+        source = os.path.join(backup_dir, name)
+        if not os.path.isfile(source):
+            continue
+        shutil.copy2(source, os.path.join(cursor_dir, name))
+        restored += 1
+    fs.remove_path(backup_dir)
+    if restored:
+        print(f"Restored {restored} original cursor files.")
+
+
+if __name__ == "__main__":
+    main()
+''',
+        },
+        notes=notes_md(
+            "Changes the Dota 2 cursor size and optionally converts an Xcursor theme into Dota's cursor files.\n\n- **Cursor size** sets `cl_cursor_scale` and **Auto-scale cursor with resolution** controls `cl_auto_cursor_scale` in `game/dota/cfg/autoexec.cfg`; press **Apply patch** to update them.\n- **Xcursor theme name or folder** can be a theme name (for example `catppuccin-latte-dark-cursors`), a theme root or its `cursors` folder; press **Choose Xcursor theme folder** to pick one.\n- **Cursor art zoom** changes the internal size of the converted arrow for every cursor size.\n- Theme conversion needs `python-pillow` and `xcur2png`; original cursor files are backed up in `backup/Custom Cursor` and restored on uninstall.\n- Dota 2 must be restarted after patching for cursor size or theme changes to take effect.",
+            'Меняет размер курсора Dota 2 и при желании конвертирует тему Xcursor в файлы курсоров Dota.\n\n- **Размер курсора** задаёт `cl_cursor_scale`, а **Автомасштаб курсора под разрешение** управляет `cl_auto_cursor_scale` в `game/dota/cfg/autoexec.cfg`; нажмите **Применить патч**, чтобы обновить их.\n- **Название или папка темы Xcursor** может быть названием темы (например `catppuccin-latte-dark-cursors`), корнем темы или папкой `cursors`; нажмите **Выбрать папку темы Xcursor**, чтобы указать её.\n- **Масштаб изображения курсора** меняет внутренний размер конвертируемой стрелки для всех размеров курсора.\n- Для конвертации темы нужны `python-pillow` и `xcur2png`; оригинальные файлы курсоров сохраняются в `backup/Custom Cursor` и восстанавливаются при удалении.\n- После патча Dota 2 нужно полностью перезапустить, чтобы изменились размер курсора или тема.',
+        ),
+    )
+
+
 def gen_custom_hero_grids():
     write_mod(
         "Custom Hero Grids",
@@ -1602,13 +2041,37 @@ if __name__ == "__main__":
 def gen_perf_and_sound_mods():
     write_mod(
         "Minify Base Attacks",
-        {"blacklist.txt": ">>particles/base_attacks\n**particles/units/heroes/hero_[^/]+/.*_base_attack.*\\.vpcf_c\n"},
+        {
+            "manifest.json": j(
+                {
+                    "settings": [
+                        {
+                            "key": "hide_attack_projectiles",
+                            "text": "Hide base attack projectiles (can make ranged attacks invisible)",
+                            "type": "checkbox",
+                            "default": False,
+                        }
+                    ]
+                }
+            ),
+            "blacklist.txt": "\n".join(
+                [
+                    "#if:hide_attack_projectiles",
+                    ">>particles/base_attacks",
+                    "**particles/units/heroes/hero_[^/]+/.*_base_attack.*\\.vpcf_c",
+                    "#endif",
+                    "",
+                ]
+            ),
+        },
         notes=notes_md(
-            "Hides base attack projectiles and trails to cut visual noise and raise FPS in fights.\n\n"
-            "- Removes the `particles/base_attacks` folder and hero `*_base_attack*` particle files.\n"
+            "Trims base attack effects while keeping projectiles visible by default.\n\n"
+            "- **Hide base attack projectiles** is off by default so ranged hero attacks stay readable; turn it on only if you want them hidden.\n"
+            "- When enabled, removes the `particles/base_attacks` folder and hero `*_base_attack*` particle files.\n"
             "- Works everywhere: no Workshop Tools needed.",
-            "Скрывает снаряды и следы обычных атак, чтобы уменьшить визуальный шум и поднять FPS в драках.\n\n"
-            "- Убирает папку `particles/base_attacks` и файлы частиц героев `*_base_attack*`.\n"
+            "Уменьшает эффекты обычных атак, оставляя снаряды видимыми по умолчанию.\n\n"
+            "- **Скрывать снаряды обычных атак** по умолчанию выключено, чтобы дальние атаки героев оставались видимыми; включайте, только если хотите их скрыть.\n"
+            "- При включении убирает папку `particles/base_attacks` и файлы частиц героев `*_base_attack*`.\n"
             "- Работает везде: Workshop Tools не нужны.",
         ),
     )
@@ -1616,6 +2079,18 @@ def gen_perf_and_sound_mods():
     write_mod(
         "Minify Spells & Items",
         {
+            "manifest.json": j(
+                {
+                    "settings": [
+                        {
+                            "key": "keep_teleport_effects",
+                            "text": "Keep TP scroll / teleport effects visible",
+                            "type": "checkbox",
+                            "default": True,
+                        }
+                    ]
+                }
+            ),
             "blacklist.txt": "\n".join(
                 [
                     ">>particles/items_fx",
@@ -1625,17 +2100,22 @@ def gen_perf_and_sound_mods():
                     ">>particles/items5_fx",
                     "**particles/units/heroes/hero_[^/]+/.*_(ability|spell|cast|projectile|impact|explosion|trail|debuff|buff|aura|ambient|attack|item).*\\.vpcf_c",
                     "**particles/econ/items/.*\\.vpcf_c",
+                    "#if:keep_teleport_effects",
+                    "*-^particles/items2_fx/(neutralitem_)?teleport.*\\.vpcf_c$",
+                    "#endif",
                     "",
                 ]
-            )
+            ),
         },
         notes=notes_md(
             "Trims ability and item particle effects for a cleaner, faster team fight.\n\n"
-            "- Blanks item effect particle folders (`particles/items*_fx`) and hero ability/effect particles.\n"
+            "- Blanks item effect particle folders (`particles/items*_fx`) and hero ability/effect particles, while keeping TP scroll / teleport effects visible.\n"
+            "- **Keep TP scroll / teleport effects visible** is on by default so you can always read teleports.\n"
             "- Econ item particles are hidden as well.\n"
             "- Works without Workshop Tools.",
             "Убирает частицы способностей и предметов для более чистых и быстрых драк.\n\n"
-            "- Очищает папки частиц предметов (`particles/items*_fx`) и частицы способностей героев.\n"
+            "- Очищает папки частиц предметов (`particles/items*_fx`) и частицы способностей героев, но оставляет эффекты TP-свитков / телепортации видимыми.\n"
+            "- **Оставлять эффекты TP / телепортации видимыми** включено по умолчанию, чтобы телепорты всегда читались.\n"
             "- Частицы предметов из экономики тоже скрываются.\n"
             "- Работает без Workshop Tools.",
         ),
@@ -3073,6 +3553,7 @@ def main():
     gen_custom_background_image()
     gen_custom_background_video()
     gen_custom_fonts()
+    gen_custom_cursor()
     gen_custom_hero_grids()
     gen_opendota_guides()
     gen_perf_and_sound_mods()
@@ -3081,7 +3562,7 @@ def main():
     gen_asset_mods()
     generate_previews()
     folders = sorted(p.name for p in MODS.iterdir() if p.is_dir())
-    expected = 35
+    expected = 36
     print(f"Generated {len(folders)} mods (expected {expected}):")
     for name in folders:
         print("  -", name)

@@ -133,5 +133,10 @@
   "setting_non_chunked_vpk": "Збирати пак одним файлом",
   "setting_d2pfx_filter_nsfw": "Приховувати дорослі моди",
   "setting_d2pfx_filter_anime": "Приховувати аніме-моди",
-  "setting_d2pfx_auto_refresh_catalogue": "Автоматично оновлювати каталог"
+  "setting_d2pfx_auto_refresh_catalogue": "Автоматично оновлювати каталог",
+  "setting_cursor_scale": "Розмір курсора",
+  "setting_cursor_auto_scale": "Автоматично масштабувати курсор під роздільність",
+  "setting_cursor_theme": "Назва або папка теми Xcursor",
+  "setting_cursor_select_theme": "Вибрати папку теми Xcursor",
+  "setting_cursor_zoom": "Масштаб зображення курсора"
 }

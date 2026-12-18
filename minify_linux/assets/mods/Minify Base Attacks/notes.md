@@ -1,13 +1,15 @@
 <!-- lang:en -->
 
-Hides base attack projectiles and trails to cut visual noise and raise FPS in fights.
+Trims base attack effects while keeping projectiles visible by default.
 
-- Removes the `particles/base_attacks` folder and hero `*_base_attack*` particle files.
+- **Hide base attack projectiles** is off by default so ranged hero attacks stay readable; turn it on only if you want them hidden.
+- When enabled, removes the `particles/base_attacks` folder and hero `*_base_attack*` particle files.
 - Works everywhere: no Workshop Tools needed.
 
 <!-- lang:ru -->
 
-Скрывает снаряды и следы обычных атак, чтобы уменьшить визуальный шум и поднять FPS в драках.
+Уменьшает эффекты обычных атак, оставляя снаряды видимыми по умолчанию.
 
-- Убирает папку `particles/base_attacks` и файлы частиц героев `*_base_attack*`.
+- **Скрывать снаряды обычных атак** по умолчанию выключено, чтобы дальние атаки героев оставались видимыми; включайте, только если хотите их скрыть.
+- При включении убирает папку `particles/base_attacks` и файлы частиц героев `*_base_attack*`.
 - Работает везде: Workshop Tools не нужны.

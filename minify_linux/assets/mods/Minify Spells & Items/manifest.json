@@ -1,0 +1,10 @@
+{
+  "settings": [
+    {
+      "key": "keep_teleport_effects",
+      "text": "Keep TP scroll / teleport effects visible",
+      "type": "checkbox",
+      "default": true
+    }
+  ]
+}

@@ -11,7 +11,7 @@ from core import base, config, utils
 
 EXPECTED_MODS = {
     "#base", "#DevTools", "#English Fix", "Auto Accept Match", "Custom Background Image",
-    "Custom Background Video", "Custom Fonts", "Custom Hero Grids", "Dark Terrain", "Minify Base Attacks",
+    "Custom Background Video", "Custom Cursor", "Custom Fonts", "Custom Hero Grids", "Dark Terrain", "Minify Base Attacks",
     "Minify Spells & Items", "Misc Optimization", "Mute Ambient Sounds", "Mute Default Announcer",
     "Mute Default Kill Spree Sounds", "Mute Taunt Sounds", "Mute Voice Line Sounds", "OpenDotaGuides Guides",
     "Remove Foliage", "Remove Hero Renders", "Remove Main Menu Background", "Remove Pings", "Remove River",
@@ -164,6 +164,20 @@ def test_sync_builtin_assets_is_idempotent_and_preserves_edits(isolated_base):
     assert notes.read_text(encoding="utf-8") == "my notes"
     assert (mods_dir / "Remove Sprays" / "notes.md").is_file()
     assert custom.is_dir()
+
+
+def test_sync_builtin_assets_upgrades_unmodified_fixed_blacklists(isolated_base):
+    utils.sync_builtin_assets()
+    base_path = Path(base.mods_dir) / "Minify Base Attacks" / "blacklist.txt"
+    bundled_path = Path(base.builtin_mods_dir) / "Minify Base Attacks" / "blacklist.txt"
+    old_shipped = ">>particles/base_attacks\n**particles/units/heroes/hero_[^/]+/.*_base_attack.*\\.vpcf_c\n"
+    base_path.write_text(old_shipped, encoding="utf-8")
+    utils.sync_builtin_assets()
+    assert base_path.read_text(encoding="utf-8") == bundled_path.read_text(encoding="utf-8")
+    # user edits are preserved
+    base_path.write_text("custom blacklist\n", encoding="utf-8")
+    utils.sync_builtin_assets()
+    assert base_path.read_text(encoding="utf-8") == "custom blacklist\n"
 
 
 def test_shipped_asset_files():

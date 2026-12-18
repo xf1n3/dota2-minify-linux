@@ -1,2 +1,4 @@
+#if:hide_attack_projectiles
 >>particles/base_attacks
 **particles/units/heroes/hero_[^/]+/.*_base_attack.*\.vpcf_c
+#endif

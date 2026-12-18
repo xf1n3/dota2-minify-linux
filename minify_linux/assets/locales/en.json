@@ -212,5 +212,10 @@
   "setting_non_chunked_vpk": "Build the pak as a single file",
   "setting_d2pfx_filter_nsfw": "Hide adult mods",
   "setting_d2pfx_filter_anime": "Hide anime mods",
-  "setting_d2pfx_auto_refresh_catalogue": "Refresh the catalogue automatically"
+  "setting_d2pfx_auto_refresh_catalogue": "Refresh the catalogue automatically",
+  "setting_cursor_scale": "Cursor size",
+  "setting_cursor_auto_scale": "Auto-scale cursor with resolution",
+  "setting_cursor_theme": "Xcursor theme name or folder",
+  "setting_cursor_select_theme": "Choose Xcursor theme folder",
+  "setting_cursor_zoom": "Cursor art zoom"
 }

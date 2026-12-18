@@ -4,6 +4,7 @@ import shutil
 import pytest
 
 import conditions
+import helper
 from core import base, config, constants
 from patch import blacklist, styling
 
@@ -170,6 +171,56 @@ def test_blacklist_anchors_directory_prefixes_and_handles_exact_file_targets(bla
     assert "models/props_nature_extra/other.vmdl_c" not in copied
     # matched files with an unsupported extension are skipped cleanly
     assert not os.path.exists(base.log_warnings)
+
+
+def test_minify_effects_keep_hero_attacks_and_tp_scrolls_visible(blacklist_env):
+    out, tmp_path = blacklist_env
+    gamepak = base.gamepakcontents_file_dir
+    with open(gamepak, "a", encoding="utf-8") as f:
+        f.write(
+            "\n".join(
+                [
+                    "particles/base_attacks/ranged_hero.vpcf_c",
+                    "particles/base_attacks/ranged_hero_trail.vpcf_c",
+                    "particles/units/heroes/hero_axe/axe_base_attack.vpcf_c",
+                    "particles/items2_fx/teleport_start.vpcf_c",
+                    "particles/items2_fx/teleport_end.vpcf_c",
+                    "particles/items2_fx/neutralitem_teleport.vpcf_c",
+                    "particles/items2_fx/blink_dagger.vpcf_c",
+                ]
+            )
+            + "\n"
+        )
+    extensions = helper.get_blank_file_extensions()
+
+    def copied_files():
+        found = set()
+        for root, _dirs, files in os.walk(out):
+            for name in files:
+                found.add(os.path.relpath(os.path.join(root, name), out).replace("\\", "/"))
+        return found
+
+    attacks_bl = os.path.join(base.builtin_mods_dir, "Minify Base Attacks", "blacklist.txt")
+    attacks_cfg = {"settings": [{"key": "hide_attack_projectiles", "default": False}]}
+    blacklist.process(str(attacks_bl), "Minify Base Attacks", extensions, mod_cfg=attacks_cfg, mod_settings={})
+    assert not copied_files()
+    blacklist.process(
+        str(attacks_bl), "Minify Base Attacks", extensions, mod_cfg=attacks_cfg,
+        mod_settings={"hide_attack_projectiles": True},
+    )
+    assert "particles/base_attacks/ranged_hero.vpcf_c" in copied_files()
+    assert "particles/units/heroes/hero_axe/axe_base_attack.vpcf_c" in copied_files()
+
+    shutil.rmtree(out)
+    os.makedirs(out)
+    items_bl = os.path.join(base.builtin_mods_dir, "Minify Spells & Items", "blacklist.txt")
+    items_cfg = {"settings": [{"key": "keep_teleport_effects", "default": True}]}
+    blacklist.process(str(items_bl), "Minify Spells & Items", extensions, mod_cfg=items_cfg, mod_settings={})
+    copied = copied_files()
+    assert "particles/items2_fx/blink_dagger.vpcf_c" in copied
+    assert "particles/items2_fx/teleport_start.vpcf_c" not in copied
+    assert "particles/items2_fx/teleport_end.vpcf_c" not in copied
+    assert "particles/items2_fx/neutralitem_teleport.vpcf_c" not in copied
 
 
 def test_blacklist_condition_false_skips_block(blacklist_env):

@@ -3,6 +3,7 @@
 import builtins
 import contextlib
 import functools
+import hashlib
 import json
 import os
 import re
@@ -259,6 +260,40 @@ def _copy_overwrite_tree(src_root: str, dst_root: str, patterns: tuple[str, ...]
             shutil.copy2(os.path.join(current, name), dst_file)
 
 
+# Built-in mod files that were fixed in later releases. Existing installs keep
+# user edits, so upgrade a file only when it still matches a previously shipped
+# version byte-for-byte.
+_BUILTIN_MOD_UPGRADES = {
+    "Minify Base Attacks/blacklist.txt": {
+        "9806b04327bab5531753a6c20c2e4221525fa52e54373a00c6ebc4fd664d0b89",
+    },
+    "Minify Base Attacks/notes.md": {
+        "91727afd6f867afaae6eda45f7f189ed22f3b1365358f49835e9444b3edd9e77",
+    },
+    "Minify Spells & Items/blacklist.txt": {
+        "9dc2d1ff97c84b474aa0862235dcd4045e3001069d6c3ab3aecc484a69ed33ea",
+    },
+    "Minify Spells & Items/notes.md": {
+        "b7c2c3fab1afaf3db9f38a81a1f7fd2032de446b4a3a14c2271727bf39164718",
+    },
+}
+
+
+def _upgrade_builtin_mod_files() -> None:
+    for relative_path, old_hashes in _BUILTIN_MOD_UPGRADES.items():
+        source = os.path.join(base.builtin_mods_dir, relative_path)
+        destination = os.path.join(base.mods_dir, relative_path)
+        if not os.path.isfile(source) or not os.path.isfile(destination):
+            continue
+        try:
+            with open(destination, "rb") as handle:
+                digest = hashlib.sha256(handle.read()).hexdigest()
+        except OSError:
+            continue
+        if digest in old_hashes:
+            shutil.copy2(source, destination)
+
+
 def sync_builtin_assets() -> None:
     """Seed the writable data home with bundled mods, themes and plugin assets.
 
@@ -276,6 +311,7 @@ def sync_builtin_assets() -> None:
         base.backup_dir,
     )
     _copy_missing_tree(base.builtin_mods_dir, base.mods_dir)
+    _upgrade_builtin_mod_files()
     _copy_missing_tree(base.builtin_themes_dir, base.themes_dir)
 
     for folder in sorted(os.listdir(base.builtin_themes_dir)) if os.path.isdir(base.builtin_themes_dir) else []:

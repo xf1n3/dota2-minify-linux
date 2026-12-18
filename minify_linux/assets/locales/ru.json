@@ -212,5 +212,10 @@
   "setting_non_chunked_vpk": "Собирать пак одним файлом",
   "setting_d2pfx_filter_nsfw": "Скрывать взрослые моды",
   "setting_d2pfx_filter_anime": "Скрывать аниме-моды",
-  "setting_d2pfx_auto_refresh_catalogue": "Автоматически обновлять каталог"
+  "setting_d2pfx_auto_refresh_catalogue": "Автоматически обновлять каталог",
+  "setting_cursor_scale": "Размер курсора",
+  "setting_cursor_auto_scale": "Автоматически масштабировать курсор под разрешение",
+  "setting_cursor_theme": "Название или папка темы Xcursor",
+  "setting_cursor_select_theme": "Выбрать папку темы Xcursor",
+  "setting_cursor_zoom": "Масштаб изображения курсора"
 }

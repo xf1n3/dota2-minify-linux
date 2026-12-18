@@ -1,13 +1,13 @@
 # dota2-minify-linux
 
-dota 2 mod patcher & toolkit rebuilt for arch linux (made with ai). same idea as the original [dota2-minify](https://github.com/Egezenn/dota2-minify) but rewritten from scratch as a clean-room linux port with a webview ui, a full cli, all 35 built-in mods, plugins and themes
+dota 2 mod patcher & toolkit rebuilt for arch linux (made with ai). same idea as the original [dota2-minify](https://github.com/Egezenn/dota2-minify) but rewritten from scratch as a clean-room linux port with a webview ui, a full cli, all 36 built-in mods, plugins and themes
 
 it packs everything into a single `pak66_dir.vpk` inside your selected language folder (for example `game/dota_dutch` or `game/dota_russian`), never touches the original game archives, and uninstalls cleanly
 
 ## what it does
 
 - patches mods into one `pak66_dir.vpk` (chunked or single-file), cleanly reversible
-- 35 built-in mods: fps/particle optimizations, muted ambience, custom background image/video, custom fonts, custom hero grids, opendotaguides builds, hud tools and more
+- 36 built-in mods: fps/particle optimizations, muted ambience, custom background image/video, custom fonts, custom hero grids, opendotaguides builds, hud tools and more
 - full modding engine: `blacklist.txt` blank placeholders, `styling.css` css injection, `xml.json` declarative panorama edits, `replacer.json`, `remap.json`, drop-in `.vpk` mods, lifecycle python scripts, dependencies, conflicts and per-mod settings
 - plugin support: bundled **Community** registry browser and **D2PFX** cosmetic catalogue browser, plus custom plugins and themes
 - gui (native webview, or `--host` browser app window for wayland/gtk problems) and cli
@@ -254,7 +254,7 @@ dota2-minify-linux uninstall --force       also wipe all language folders (dange
 dota2-minify-linux doctor                  print steam/dota/tools diagnostics
 ```
 
-## built-in mods (35)
+## built-in mods (36)
 
 system mods: `#base` (credits panel), `#English Fix` (english localization through `dota_dutch`), `#DevTools` (panorama xml inspector)
 
@@ -264,10 +264,11 @@ system mods: `#base` (credits panel), `#English Fix` (english localization throu
 | Custom Background Image | use your png/jpg/webp as menu/dashboard/pregame background |
 | Custom Background Video | use your mp4/webm as animated dashboard background |
 | Custom Fonts | replace dota ui fonts with a system font name or your own ttf/otf |
+| Custom Cursor | edit cursor size, auto-scale, Xcursor theme and art zoom in mod settings |
 | Custom Hero Grids | import hero grids from the public dota2-precompiled-grids project |
 | OpenDotaGuides Guides | install opendotaguides item builds (updates on prelaunch) |
-| Minify Base Attacks | hide base attack projectiles and trails |
-| Minify Spells & Items | trim ability, item and econ particle effects |
+| Minify Base Attacks | trim base attack effects (projectile hiding is opt-in and off by default) |
+| Minify Spells & Items | trim ability, item and econ particle effects while keeping TP scroll visuals |
 | Misc Optimization | disable courier, world ambient and event particles |
 | Mute Ambient Sounds | mute looping ambient soundscapes |
 | Mute Default Announcer | mute the default announcer |

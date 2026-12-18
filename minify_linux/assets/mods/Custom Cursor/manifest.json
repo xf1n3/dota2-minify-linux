@@ -1,0 +1,42 @@
+{
+  "category": "cursors",
+  "settings": [
+    {
+      "key": "cursor_scale",
+      "text": "&setting_cursor_scale",
+      "type": "slider",
+      "default": 1.5,
+      "min": 0.5,
+      "max": 3.0,
+      "step": 0.05,
+      "var_type": "float"
+    },
+    {
+      "key": "auto_cursor_scale",
+      "text": "&setting_cursor_auto_scale",
+      "type": "checkbox",
+      "default": false
+    },
+    {
+      "key": "cursor_theme",
+      "text": "&setting_cursor_theme",
+      "type": "inputbox",
+      "default": ""
+    },
+    {
+      "key": "select_cursor_theme",
+      "text": "&setting_cursor_select_theme",
+      "type": "button"
+    },
+    {
+      "key": "cursor_zoom",
+      "text": "&setting_cursor_zoom",
+      "type": "slider",
+      "default": 1.0,
+      "min": 0.5,
+      "max": 2.0,
+      "step": 0.05,
+      "var_type": "float"
+    }
+  ]
+}

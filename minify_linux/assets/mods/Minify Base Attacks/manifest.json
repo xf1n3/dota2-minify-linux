@@ -1,0 +1,10 @@
+{
+  "settings": [
+    {
+      "key": "hide_attack_projectiles",
+      "text": "Hide base attack projectiles (can make ranged attacks invisible)",
+      "type": "checkbox",
+      "default": false
+    }
+  ]
+}

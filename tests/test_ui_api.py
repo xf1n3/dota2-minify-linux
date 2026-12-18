@@ -42,9 +42,10 @@ def test_get_mods_lists_builtin_mods_and_respects_workshop_lock(full_home, monke
     api = Api()
     mods = api.get_mods()
     names = {m["name"] for m in mods}
-    assert len(mods) == 32
+    assert len(mods) == 33
     assert "#base" not in names and "#DevTools" not in names and "#English Fix" not in names
     by_name = {m["name"]: m for m in mods}
+    assert by_name["Custom Cursor"]["untickable"] is False
     assert by_name["User Styles"]["always"] is False
     # CSS/XML mods need Workshop Tools and are locked until the toolkit is available
     assert by_name["User Styles"]["untickable"] is True

@@ -5,3 +5,6 @@
 >>particles/items5_fx
 **particles/units/heroes/hero_[^/]+/.*_(ability|spell|cast|projectile|impact|explosion|trail|debuff|buff|aura|ambient|attack|item).*\.vpcf_c
 **particles/econ/items/.*\.vpcf_c
+#if:keep_teleport_effects
+*-^particles/items2_fx/(neutralitem_)?teleport.*\.vpcf_c$
+#endif

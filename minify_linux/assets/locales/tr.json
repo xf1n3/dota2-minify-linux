@@ -133,5 +133,10 @@
   "setting_non_chunked_vpk": "Pakı tek dosya olarak oluştur",
   "setting_d2pfx_filter_nsfw": "Yetişkin modlarını gizle",
   "setting_d2pfx_filter_anime": "Anime modlarını gizle",
-  "setting_d2pfx_auto_refresh_catalogue": "Kataloğu otomatik yenile"
+  "setting_d2pfx_auto_refresh_catalogue": "Kataloğu otomatik yenile",
+  "setting_cursor_scale": "İmleç boyutu",
+  "setting_cursor_auto_scale": "İmleci çözünürlükle otomatik ölçekle",
+  "setting_cursor_theme": "Xcursor tema adı veya klasörü",
+  "setting_cursor_select_theme": "Xcursor tema klasörünü seç",
+  "setting_cursor_zoom": "İmleç görseli yakınlaştırması"
 }
