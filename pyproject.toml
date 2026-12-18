@@ -24,6 +24,7 @@ classifiers = [
 dependencies = [
     "defusedxml>=0.7.1",
     "psutil>=5.9",
+    "pywebview>=6.0",
     "requests>=2.31",
     "typer>=0.12",
     "vdf>=3.4",

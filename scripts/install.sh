@@ -51,7 +51,7 @@ rm -rf "$VENV_DIR"
 python3 -m venv --system-site-packages "$VENV_DIR"
 VENV_PY="$VENV_DIR/bin/python"
 
-if "$VENV_PY" -c "import defusedxml, psutil, requests, typer, vdf, hatchling" >/dev/null 2>&1; then
+if "$VENV_PY" -c "import defusedxml, psutil, requests, typer, vdf, hatchling, webview" >/dev/null 2>&1; then
   say "installing package (offline, dependencies provided by pacman)"
   if "$VENV_PY" -m pip --version >/dev/null 2>&1; then
     "$VENV_PY" -m pip install --quiet --no-deps --no-build-isolation "$APP_DIR"
@@ -64,6 +64,14 @@ else
   say "installing package with pip (will fetch missing dependencies from PyPI)"
   "$VENV_PY" -m pip install --quiet --upgrade pip >/dev/null 2>&1 || true
   "$VENV_PY" -m pip install --quiet "$APP_DIR"
+fi
+if ! "$VENV_PY" -c "import webview" >/dev/null 2>&1; then
+  say "installing pywebview for the native window"
+  if "$VENV_PY" -m pip --version >/dev/null 2>&1; then
+    "$VENV_PY" -m pip install --quiet pywebview || warn "could not install pywebview; the app will use the browser window fallback"
+  elif command -v uv >/dev/null 2>&1; then
+    uv pip install --python "$VENV_PY" --quiet pywebview || warn "could not install pywebview; the app will use the browser window fallback"
+  fi
 fi
 
 say "installing the launcher and desktop entry"
