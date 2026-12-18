@@ -1,4 +1,3 @@
->>materials/nature
 >>materials/models/props_tree
 >>materials/models/props_nature
 >>materials/models/props_debris

@@ -178,6 +178,15 @@ def test_sync_builtin_assets_upgrades_unmodified_fixed_blacklists(isolated_base)
     base_path.write_text("custom blacklist\n", encoding="utf-8")
     utils.sync_builtin_assets()
     assert base_path.read_text(encoding="utf-8") == "custom blacklist\n"
+    foliage_path = Path(base.mods_dir) / "Remove Foliage" / "blacklist.txt"
+    foliage_bundled = Path(base.builtin_mods_dir) / "Remove Foliage" / "blacklist.txt"
+    old_foliage = ">>materials/nature\n" + "\n".join(
+        line for line in foliage_bundled.read_text(encoding="utf-8").splitlines() if line != ">>materials/nature"
+    ) + "\n"
+    foliage_path.write_text(old_foliage, encoding="utf-8")
+    utils.sync_builtin_assets()
+    assert ">>materials/nature\n" not in foliage_path.read_text(encoding="utf-8")
+    assert foliage_path.read_text(encoding="utf-8") == foliage_bundled.read_text(encoding="utf-8")
 
 
 def test_shipped_asset_files():

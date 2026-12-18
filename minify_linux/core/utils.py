@@ -276,6 +276,12 @@ _BUILTIN_MOD_UPGRADES = {
     "Minify Spells & Items/notes.md": {
         "b7c2c3fab1afaf3db9f38a81a1f7fd2032de446b4a3a14c2271727bf39164718",
     },
+    "Remove Foliage/blacklist.txt": {
+        "bbf46eb8c27ec00cd77d1df216a7b3658ea44dee984402e3e0b534099831bf56",
+    },
+    "Remove Foliage/notes.md": {
+        "c1399b94ed0a6d203a3d5fb7f92cbc5f1d5fd4d02ceb7bffe959087fae123db5",
+    },
 }
 
 

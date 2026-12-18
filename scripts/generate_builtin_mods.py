@@ -3494,7 +3494,6 @@ def gen_asset_mods():
             ),
             "blacklist.txt": "\n".join(
                 [
-                    ">>materials/nature",
                     ">>materials/models/props_tree",
                     ">>materials/models/props_nature",
                     ">>materials/models/props_debris",
@@ -3532,11 +3531,13 @@ def gen_asset_mods():
         notes=notes_md(
             "Removes bushes, foliage, rocks, bones, debris, wildlife and other map clutter for a cleaner map and more FPS.\n\n"
             "- Uses broad directory/regex rules for `props_nature`, `props_debris`, `props_rock`, `props_bones`, `props_wildlife`, `props_tree` and their materials.\n"
+            "- Keeps ground terrain textures in `materials/nature` intact so the default landscape does not turn black.\n"
             "- **Remove stairs** also hides staircase props and materials.\n"
             "- Remaps tree leaf materials so leftover trees use a simpler material.\n"
             "- Works without Workshop Tools for blacklists; `remap.json` needs Workshop Tools.",
             "Убирает кусты, листву, камни, кости, обломки, животных и другой декор карты для чистоты и FPS.\n\n"
             "- Использует широкие правила для `props_nature`, `props_debris`, `props_rock`, `props_bones`, `props_wildlife`, `props_tree` и их материалов.\n"
+            "- Сохраняет наземные текстуры ландшафта в `materials/nature`, чтобы стандартная карта не чернела.\n"
             "- **Remove stairs** также скрывает лестницы и их материалы.\n"
             "- Переназначает материалы листвы, чтобы оставшиеся деревья использовали более простой материал.\n"
             "- Блэклисты работают без Workshop Tools; для `remap.json` нужны Workshop Tools.",

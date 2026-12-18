@@ -223,6 +223,33 @@ def test_minify_effects_keep_hero_attacks_and_tp_scrolls_visible(blacklist_env):
     assert "particles/items2_fx/neutralitem_teleport.vpcf_c" not in copied
 
 
+def test_remove_foliage_keeps_ground_terrain_material_files(blacklist_env):
+    out, tmp_path = blacklist_env
+    with open(base.gamepakcontents_file_dir, "a", encoding="utf-8") as f:
+        f.write(
+            "\n".join(
+                [
+                    "materials/nature/blendgroundtograss003.vmat_c",
+                    "materials/nature/sand001_color_psd_a55e371d.vtex_c",
+                    "materials/nature/card_grass_default_001.vmat_c",
+                    "materials/models/props_nature/rock_01.vmat_c",
+                ]
+            )
+            + "\n"
+        )
+    bl = os.path.join(base.builtin_mods_dir, "Remove Foliage", "blacklist.txt")
+    cfg = {"settings": [{"key": "remove_stairs", "default": True}]}
+    blacklist.process(str(bl), "Remove Foliage", helper.get_blank_file_extensions(), mod_cfg=cfg, mod_settings={})
+    copied = set()
+    for root, _dirs, files in os.walk(out):
+        for name in files:
+            copied.add(os.path.relpath(os.path.join(root, name), out).replace("\\", "/"))
+    assert "materials/nature/blendgroundtograss003.vmat_c" not in copied
+    assert "materials/nature/sand001_color_psd_a55e371d.vtex_c" not in copied
+    assert "materials/nature/card_grass_default_001.vmat_c" in copied
+    assert "materials/models/props_nature/rock_01.vmat_c" in copied
+
+
 def test_blacklist_condition_false_skips_block(blacklist_env):
     out, tmp_path = blacklist_env
     bl = tmp_path / "blacklist.txt"
