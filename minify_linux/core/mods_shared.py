@@ -45,7 +45,11 @@ def get_state(mod):
 
 
 def set_state(mod, value):
-    config.update_json_file(base.mods_config_dir, mod, bool(value))
+    value = bool(value)
+    current = config.read_json_file(base.mods_config_dir)
+    if isinstance(current, dict) and mod in current and bool(current.get(mod, False)) == value:
+        return
+    config.update_json_file(base.mods_config_dir, mod, value)
 
 
 def enforce_locale_mod_states():

@@ -168,9 +168,8 @@ a {
   flex-direction: column;
   gap: 10px;
   padding: 14px 22px 12px;
-  background: color-mix(in srgb, var(--bg-secondary) 88%, transparent);
+  background: var(--bg-secondary);
   border-bottom: 1px solid var(--border-color);
-  backdrop-filter: blur(14px);
   z-index: 20;
 }
 
@@ -624,8 +623,7 @@ a {
 }
 
 .mod-card.off .mod-preview {
-  filter: saturate(0.55) brightness(0.82);
-  opacity: 0.82;
+  opacity: 0.72;
 }
 
 .mod-card.locked {
@@ -649,7 +647,7 @@ a {
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 300ms ease, filter var(--transition-base), opacity var(--transition-base);
+  transition: transform 300ms ease, opacity var(--transition-base);
 }
 
 .mod-card:hover .mod-preview {
@@ -691,10 +689,9 @@ a {
   font-weight: 700;
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  background: rgba(8, 10, 18, 0.72);
+  background: rgba(8, 10, 18, 0.86);
   color: #f2f4ff;
   border: 1px solid rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(6px);
 }
 
 .badge .icon {
@@ -1241,7 +1238,6 @@ a {
   justify-content: center;
   padding: 24px;
   background: var(--modal-backdrop, rgba(6, 8, 16, 0.65));
-  backdrop-filter: blur(4px);
   animation: overlay-in 140ms ease;
 }
 

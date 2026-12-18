@@ -71,8 +71,8 @@ class Api:
         return self.patch_service.clear_logs()
 
     # ---- mods ------------------------------------------------------------
-    def get_mods(self) -> List[Dict[str, Any]]:
-        return self.mod_service.get_mods()
+    def get_mods(self, include_previews: bool = True) -> List[Dict[str, Any]]:
+        return self.mod_service.get_mods(include_previews=bool(include_previews))
 
     def get_mod_details(self, mod_name: str, lang: str | None = None) -> Dict[str, Any]:
         return self.mod_service.get_mod_details(mod_name, lang)

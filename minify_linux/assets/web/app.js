@@ -30,7 +30,10 @@
     about: { tab: "readme", readme: "", license: "", loading: false },
     workshopBusy: false,
     pollingTimer: null,
-    lastLogFingerprint: "",
+    renderedLogCount: 0,
+    renderedLogFirstKey: "",
+    renderedLogLastKey: "",
+    pluginFramePromises: new Map(),
     updatingSettings: false,
     patchRequestPending: false,
   };
@@ -256,13 +259,17 @@
       const pane = $("#pane-plugins");
       pane.hidden = false;
       pane.classList.add("active");
-      $$(".plugin-wrap", pane).forEach((wrap) => {
-        const selected = wrap.dataset.pluginId === tabId;
-        wrap.hidden = !selected;
-        wrap.style.display = selected ? "flex" : "none";
+      const wrap = ensurePluginWrap(tabId);
+      $$(".plugin-wrap", pane).forEach((item) => {
+        const selected = item.dataset.pluginId === tabId;
+        item.hidden = !selected;
+        item.style.display = selected ? "flex" : "none";
       });
-      const frame = document.getElementById(`plugin-frame-${tabId}`);
-      if (frame) injectThemeIntoFrame(frame);
+      if (wrap) {
+        const frame = wrap.querySelector("iframe.plugin-frame");
+        if (frame) injectThemeIntoFrame(frame);
+        else loadPluginFrame(tabId);
+      }
     }
     broadcastToPlugins({ type: "TAB_ACTIVE", tab: tabId });
   }
@@ -288,38 +295,55 @@
   // ------------------------------------------------------------------ //
   // plugin tabs
   // ------------------------------------------------------------------ //
-  function refreshPluginTabs() {
-    const signature = JSON.stringify(state.pluginTabs.map((p) => [p.id, p.name, (state.pluginContents[p.id] || "").length]));
-    if (signature === state.pluginSignature) {
-      renderHeaderState();
-      return;
-    }
-    state.pluginSignature = signature;
-    const header = $("#plugin-tabs");
-    const pane = $("#pane-plugins");
-    header.innerHTML = "";
-    pane.innerHTML = "";
-    for (const plugin of state.pluginTabs) {
-      const btn = el("button", {
-        class: `tab-btn ${state.activeTab === plugin.id ? "active" : ""}`,
-        type: "button",
-        role: "tab",
-        dataset: { tab: plugin.id },
-        "aria-selected": state.activeTab === plugin.id ? "true" : "false",
-      });
-      btn.innerHTML = icon(plugin.id === "community" ? "puzzle" : plugin.id === "d2pfx" ? "sparkles" : "layers", 16);
-      btn.append(el("span", { text: displayPluginName(plugin) }));
-      btn.addEventListener("click", () => switchTab(plugin.id));
-      header.appendChild(btn);
+  function createPluginWrap(plugin) {
+    const wrap = el("div", {
+      class: "plugin-wrap",
+      dataset: { pluginId: plugin.id },
+      style: "display:none;flex-direction:column;width:100%;height:100%;min-height:0;",
+    });
+    wrap.hidden = true;
+    return wrap;
+  }
 
-      const wrap = el("div", {
-        class: "plugin-wrap",
-        dataset: { pluginId: plugin.id },
-        style: "display:none;flex-direction:column;width:100%;height:100%;min-height:0;",
-      });
-      const content = state.pluginContents[plugin.id];
+  function ensurePluginWrap(pluginId) {
+    const plugin = state.pluginTabs.find((p) => p.id === pluginId);
+    if (!plugin) return null;
+    const pane = $("#pane-plugins");
+    if (!pane) return null;
+    let wrap = pane.querySelector(`.plugin-wrap[data-plugin-id="${CSS.escape(pluginId)}"]`);
+    if (!wrap) {
+      wrap = createPluginWrap(plugin);
+      pane.appendChild(wrap);
+    }
+    return wrap;
+  }
+
+  function loadPluginFrame(pluginId) {
+    const plugin = state.pluginTabs.find((p) => p.id === pluginId);
+    if (!plugin) return Promise.resolve(null);
+    let wrap = ensurePluginWrap(pluginId);
+    if (!wrap) return Promise.resolve(null);
+    const existing = wrap.querySelector("iframe.plugin-frame");
+    if (existing) return Promise.resolve(existing);
+    if (state.pluginFramePromises.has(pluginId)) return state.pluginFramePromises.get(pluginId);
+    const promise = (async () => {
+      let content = state.pluginContents[pluginId];
+      if (content === undefined) {
+        try {
+          content = (await call("get_plugin_content", pluginId)) || "";
+        } catch (error) {
+          console.error(`Plugin content failed for ${pluginId}:`, error);
+          content = "";
+        }
+        state.pluginContents[pluginId] = content;
+      }
+      if (!state.pluginTabs.some((p) => p.id === pluginId)) return null;
+      wrap = ensurePluginWrap(pluginId);
+      if (!wrap) return null;
+      const loaded = wrap.querySelector("iframe.plugin-frame");
+      if (loaded) return loaded;
       const frame = el("iframe", {
-        id: `plugin-frame-${plugin.id}`,
+        id: `plugin-frame-${pluginId}`,
         class: "plugin-frame",
         title: displayPluginName(plugin),
       });
@@ -331,9 +355,9 @@
       }
       frame.addEventListener("load", () => {
         injectThemeIntoFrame(frame);
-        if (state.activeTab === plugin.id) {
+        if (state.activeTab === pluginId) {
           try {
-            frame.contentWindow.postMessage({ type: "TAB_ACTIVE", tab: plugin.id }, "*");
+            frame.contentWindow.postMessage({ type: "TAB_ACTIVE", tab: pluginId }, "*");
           } catch (_e) {}
         }
         try {
@@ -341,10 +365,49 @@
         } catch (_e) {}
       });
       wrap.appendChild(frame);
-      pane.appendChild(wrap);
+      if (state.activeTab === pluginId) {
+        wrap.hidden = false;
+        wrap.style.display = "flex";
+      }
+      return frame;
+    })();
+    state.pluginFramePromises.set(pluginId, promise);
+    promise.finally(() => {
+      if (state.pluginFramePromises.get(pluginId) === promise) state.pluginFramePromises.delete(pluginId);
+    });
+    return promise;
+  }
+
+  function refreshPluginTabs() {
+    const tabs = state.pluginTabs || [];
+    const signature = JSON.stringify(tabs.map((p) => [p.id, p.name, p.entry_point || ""]));
+    if (signature === state.pluginSignature) {
+      renderHeaderState();
+      return;
+    }
+    state.pluginSignature = signature;
+    state.pluginContents = {};
+    state.pluginFramePromises.clear();
+    const header = $("#plugin-tabs");
+    const pane = $("#pane-plugins");
+    header.innerHTML = "";
+    pane.innerHTML = "";
+    for (const plugin of tabs) {
+      const btn = el("button", {
+        class: `tab-btn ${state.activeTab === plugin.id ? "active" : ""}`,
+        type: "button",
+        role: "tab",
+        dataset: { tab: plugin.id },
+        "aria-selected": state.activeTab === plugin.id ? "true" : "false",
+      });
+      btn.innerHTML = icon(plugin.id === "community" ? "puzzle" : plugin.id === "d2pfx" ? "sparkles" : "layers", 16);
+      btn.append(el("span", { text: displayPluginName(plugin) }));
+      btn.addEventListener("click", () => switchTab(plugin.id));
+      header.appendChild(btn);
+      pane.appendChild(createPluginWrap(plugin));
     }
     if (state.activeTab !== "mods" && state.activeTab !== "terminal" && state.activeTab !== "settings") {
-      if (!state.pluginTabs.some((p) => p.id === state.activeTab)) state.activeTab = "mods";
+      if (!tabs.some((p) => p.id === state.activeTab)) state.activeTab = "mods";
       else {
         switchTab(state.activeTab);
         return;
@@ -359,17 +422,7 @@
   async function loadPluginTabs() {
     try {
       const tabs = (await call("get_plugin_tabs")) || [];
-      const contents = {};
-      for (const plugin of tabs) {
-        try {
-          const html = await call("get_plugin_content", plugin.id);
-          if (html) contents[plugin.id] = html;
-        } catch (error) {
-          console.error(`Plugin content failed for ${plugin.id}:`, error);
-        }
-      }
-      state.pluginTabs = tabs;
-      state.pluginContents = contents;
+      state.pluginTabs = Array.isArray(tabs) ? tabs : [];
       refreshPluginTabs();
     } catch (error) {
       console.error("Failed to load plugin tabs:", error);
@@ -384,23 +437,175 @@
     return (cleaned.charAt(0) || String(name || "?").charAt(0) || "?").toUpperCase();
   }
 
+  const modCardRecords = new Map();
+
+  function findMod(name) {
+    return (state.mods || []).find((mod) => mod.name === name);
+  }
+
+  function createModCard(mod) {
+    const record = {
+      name: mod.name,
+      el: null,
+      mod: null,
+      previewSrc: undefined,
+      previewNode: null,
+      badges: null,
+      badgeSignature: null,
+      footerName: null,
+      detailsBtn: null,
+      checkbox: null,
+      thumb: null,
+      switchLabel: null,
+    };
+    const card = el("article", { class: "mod-card", dataset: { mod: mod.name } });
+    const thumb = el("button", { class: "mod-thumb", type: "button" });
+    const badges = el("div", { class: "mod-badges", "aria-hidden": "true" });
+    thumb.appendChild(badges);
+    thumb.addEventListener("click", () => {
+      const current = findMod(record.name);
+      if (!current) return;
+      if (current.untickable || current.always) openDetailsModal(current.name);
+      else toggleMod(current);
+    });
+
+    const footer = el("div", { class: "mod-footer" });
+    const footerName = el("span", { class: "mod-name" });
+    const actions = el("div", { class: "mod-foot-actions" });
+    const detailsBtn = el("button", { class: "link-btn", type: "button" });
+    detailsBtn.addEventListener("click", (event) => {
+      event.stopPropagation();
+      openDetailsModal(record.name);
+    });
+    actions.appendChild(detailsBtn);
+
+    const switchLabel = el("label", { class: "switch" });
+    const checkbox = el("input", { type: "checkbox" });
+    checkbox.addEventListener("click", (event) => event.stopPropagation());
+    checkbox.addEventListener("change", () => {
+      const current = findMod(record.name);
+      if (current) toggleMod(current, checkbox.checked);
+    });
+    switchLabel.appendChild(checkbox);
+    switchLabel.appendChild(el("span", { class: "track" }));
+    actions.appendChild(switchLabel);
+    footer.appendChild(footerName);
+    footer.appendChild(actions);
+    card.appendChild(thumb);
+    card.appendChild(footer);
+
+    record.el = card;
+    record.thumb = thumb;
+    record.badges = badges;
+    record.footerName = footerName;
+    record.detailsBtn = detailsBtn;
+    record.checkbox = checkbox;
+    record.switchLabel = switchLabel;
+    updateModCard(record, mod);
+    return record;
+  }
+
+  function updateModCard(record, mod) {
+    record.mod = mod;
+    const locked = !!mod.untickable;
+    const active = !!mod.enabled && !locked;
+    const displayName = mod.display_name || mod.name;
+    const nextClass = `mod-card ${active ? "active" : "off"} ${locked ? "locked" : ""} ${mod.always ? "always" : ""}`;
+    if (record.el.className !== nextClass) record.el.className = nextClass;
+    const badgeText = [mod.always ? t("label_always_on") : null, locked ? t("label_needs_workshop") : null]
+      .filter(Boolean)
+      .join(", ");
+    const thumbLabel = badgeText ? `${displayName} — ${badgeText}` : displayName;
+    record.thumb.setAttribute("aria-label", thumbLabel);
+    record.thumb.title = thumbLabel;
+
+    const nextPreview = mod.preview === undefined ? record.previewSrc : mod.preview;
+    if (nextPreview !== record.previewSrc) {
+      record.previewSrc = nextPreview;
+      if (record.previewNode) record.previewNode.remove();
+      if (nextPreview) {
+        record.previewNode = el("img", {
+          class: "mod-preview",
+          src: nextPreview,
+          alt: "",
+          loading: "lazy",
+          decoding: "async",
+        });
+      } else {
+        record.previewNode = el("div", {
+          class: "mod-preview-placeholder",
+          text: initialLetter(displayName),
+          "aria-hidden": "true",
+        });
+      }
+      record.thumb.insertBefore(record.previewNode, record.badges);
+    } else if (!nextPreview && record.previewNode) {
+      if (record.previewNode.classList.contains("mod-preview-placeholder")) {
+        record.previewNode.textContent = initialLetter(displayName);
+      }
+    }
+
+    const badgeSignature = `${mod.always ? 1 : 0}|${locked ? 1 : 0}|${t("label_always_on")}|${t("label_needs_workshop")}`;
+    if (badgeSignature !== record.badgeSignature) {
+      record.badgeSignature = badgeSignature;
+      record.badges.innerHTML = "";
+      if (mod.always) record.badges.appendChild(el("span", { class: "badge badge-always", text: t("label_always_on") }));
+      if (locked) {
+        const lockBadge = el("span", { class: "badge badge-lock" });
+        lockBadge.innerHTML = `${icon("lock", 11)}<span>${escapeHtml(t("label_needs_workshop"))}</span>`;
+        record.badges.appendChild(lockBadge);
+      }
+    }
+
+    record.footerName.textContent = displayName;
+    record.footerName.title = displayName;
+    record.detailsBtn.textContent = t("button_details");
+    record.switchLabel.title = t("label_enabled") + " / " + t("label_disabled");
+    record.checkbox.checked = active;
+    record.checkbox.disabled = !!mod.always || locked;
+    record.checkbox.setAttribute("aria-label", `${t("label_enabled")}: ${displayName}`);
+  }
+
   function renderMods() {
     const grid = $("#mod-grid");
     const empty = $("#mods-empty");
     const meta = $("#mods-meta");
     const query = state.modSearch.trim().toLowerCase();
-    grid.innerHTML = "";
     const mods = state.mods || [];
-    const filtered = !query
-      ? mods
-      : mods.filter((mod) => `${mod.display_name || ""} ${mod.name}`.toLowerCase().includes(query));
+    const seen = new Set();
+    const visibleNodes = [];
+    for (const mod of mods) {
+      seen.add(mod.name);
+      let record = modCardRecords.get(mod.name);
+      if (!record) {
+        record = createModCard(mod);
+        modCardRecords.set(mod.name, record);
+      } else {
+        updateModCard(record, mod);
+      }
+      if (!query || `${mod.display_name || ""} ${mod.name}`.toLowerCase().includes(query)) {
+        visibleNodes.push(record.el);
+      }
+    }
+    for (const [name, record] of modCardRecords) {
+      if (!seen.has(name)) {
+        record.el.remove();
+        modCardRecords.delete(name);
+      }
+    }
+    const currentNodes = Array.from(grid.children);
+    if (currentNodes.length !== visibleNodes.length || currentNodes.some((node, index) => node !== visibleNodes[index])) {
+      const fragment = document.createDocumentFragment();
+      for (const node of visibleNodes) fragment.appendChild(node);
+      grid.replaceChildren(fragment);
+    }
     const enabledCount = mods.filter((mod) => mod.enabled).length;
     meta.innerHTML = "";
     meta.append(el("span", { text: t("mods_count", mods.length) }));
     meta.append(el("span", { class: "meta-pill accent", text: t("mods_enabled_count", enabledCount) }));
     $("#mod-search-clear").hidden = !state.modSearch;
 
-    if (!filtered.length) {
+    if (!visibleNodes.length) {
       grid.hidden = true;
       empty.hidden = false;
       $("#mods-empty-title").textContent = mods.length ? t("mods_search_empty_title") : t("mods_none").split(".")[0];
@@ -410,74 +615,6 @@
     }
     grid.hidden = false;
     empty.hidden = true;
-    for (const mod of filtered) grid.appendChild(buildModCard(mod));
-  }
-
-  function buildModCard(mod) {
-    const locked = !!mod.untickable;
-    const active = !!mod.enabled && !locked;
-    const card = el("article", {
-      class: `mod-card ${active ? "active" : "off"} ${locked ? "locked" : ""} ${mod.always ? "always" : ""}`,
-      dataset: { mod: mod.name },
-    });
-    const badgeText = [mod.always ? t("label_always_on") : null, locked ? t("label_needs_workshop") : null]
-      .filter(Boolean)
-      .join(", ");
-    const thumbLabel = badgeText ? `${mod.display_name || mod.name} — ${badgeText}` : mod.display_name || mod.name;
-    const thumb = el("button", {
-      class: "mod-thumb",
-      type: "button",
-      "aria-label": thumbLabel,
-      title: thumbLabel,
-    });
-    if (mod.preview) {
-      thumb.appendChild(
-        el("img", { class: "mod-preview", src: mod.preview, alt: "", loading: "lazy", decoding: "async" })
-      );
-    } else {
-      thumb.appendChild(
-        el("div", { class: "mod-preview-placeholder", text: initialLetter(mod.display_name || mod.name), "aria-hidden": "true" })
-      );
-    }
-    const badges = el("div", { class: "mod-badges", "aria-hidden": "true" });
-    if (mod.always) badges.appendChild(el("span", { class: "badge badge-always", text: t("label_always_on") }));
-    if (locked) {
-      const lockBadge = el("span", { class: "badge badge-lock" });
-      lockBadge.innerHTML = `${icon("lock", 11)}<span>${escapeHtml(t("label_needs_workshop"))}</span>`;
-      badges.appendChild(lockBadge);
-    }
-    if (badges.childElementCount) thumb.appendChild(badges);
-    thumb.addEventListener("click", () => {
-      if (locked || mod.always) openDetailsModal(mod.name);
-      else toggleMod(mod);
-    });
-
-    const footer = el("div", { class: "mod-footer" });
-    footer.appendChild(el("span", { class: "mod-name", title: mod.display_name || mod.name, text: mod.display_name || mod.name }));
-    const actions = el("div", { class: "mod-foot-actions" });
-    const detailsBtn = el("button", { class: "link-btn", type: "button", text: t("button_details") });
-    detailsBtn.addEventListener("click", (event) => {
-      event.stopPropagation();
-      openDetailsModal(mod.name);
-    });
-    actions.appendChild(detailsBtn);
-
-    const switchLabel = el("label", { class: "switch", title: t("label_enabled") + " / " + t("label_disabled") });
-    const checkbox = el("input", {
-      type: "checkbox",
-      checked: active,
-      disabled: !!mod.always || locked,
-      "aria-label": `${t("label_enabled")}: ${mod.display_name || mod.name}`,
-    });
-    checkbox.addEventListener("click", (event) => event.stopPropagation());
-    checkbox.addEventListener("change", () => toggleMod(mod, checkbox.checked));
-    switchLabel.appendChild(checkbox);
-    switchLabel.appendChild(el("span", { class: "track" }));
-    actions.appendChild(switchLabel);
-    footer.appendChild(actions);
-    card.appendChild(thumb);
-    card.appendChild(footer);
-    return card;
   }
 
   function rememberModFocus() {
@@ -514,7 +651,7 @@
     restoreModFocus(focusToken);
     try {
       await call("set_mods", { [mod.name]: next });
-      await Promise.all([refreshMods(), refreshSettings(true)]);
+      await Promise.all([refreshMods(false), refreshSettings(true)]);
     } catch (error) {
       mod.enabled = !next;
       renderMods();
@@ -523,11 +660,30 @@
     }
   }
 
-  async function refreshMods() {
+  async function refreshMods(includePreviews = false) {
     const focusToken = rememberModFocus();
     try {
-      const mods = await call("get_mods");
-      state.mods = Array.isArray(mods) ? mods : [];
+      const previousPreviews = new Map((state.mods || []).map((mod) => [mod.name, mod.preview]));
+      const mods = await call("get_mods", includePreviews);
+      let list = Array.isArray(mods) ? mods : [];
+      if (!includePreviews) {
+        let needsPreviews = false;
+        list = list.map((item) => {
+          if (!Object.prototype.hasOwnProperty.call(item, "preview")) {
+            if (!previousPreviews.has(item.name)) needsPreviews = true;
+            return {
+              ...item,
+              preview: previousPreviews.has(item.name) ? previousPreviews.get(item.name) : null,
+            };
+          }
+          return item;
+        });
+        if (needsPreviews) {
+          const full = await call("get_mods");
+          if (Array.isArray(full)) list = full;
+        }
+      }
+      state.mods = list;
       renderMods();
       restoreModFocus(focusToken);
     } catch (error) {
@@ -538,40 +694,76 @@
   // ------------------------------------------------------------------ //
   // terminal
   // ------------------------------------------------------------------ //
-  function logFingerprint(logs) {
-    if (!logs || !logs.length) return "0";
-    const last = logs[logs.length - 1];
-    return `${logs.length}:${last.timestamp || ""}:${(last.text || "").slice(0, 24)}`;
+  function logEntryKey(entry) {
+    if (!entry) return "";
+    return `${entry.timestamp || ""}\u0000${entry.type || ""}\u0000${entry.text || ""}`;
+  }
+
+  function addLogLine(entry) {
+    const type = entry.type || "info";
+    const line = el("div", { class: `log-line log-${type}` });
+    line.appendChild(el("span", { class: "log-time", text: `[${entry.timestamp || ""}]` }));
+    line.appendChild(el("span", { class: "log-text", text: entry.text || "" }));
+    return line;
+  }
+
+  function resetTerminalRender() {
+    state.renderedLogCount = 0;
+    state.renderedLogFirstKey = "";
+    state.renderedLogLastKey = "";
+    const body = $("#terminal-body");
+    if (body) body.innerHTML = "";
   }
 
   function renderTerminal() {
     const body = $("#terminal-body");
     if (!body) return;
     const logs = state.logs || [];
-    const fingerprint = logFingerprint(logs);
-    $("#terminal-autoscroll").checked = state.autoScroll;
-    if (fingerprint === state.lastLogFingerprint && body.childElementCount > 0) {
-      renderHeaderState();
-      return;
-    }
-    if (fingerprint === state.lastLogFingerprint && !logs.length && body.querySelector(".terminal-empty")) {
-      renderHeaderState();
-      return;
-    }
-    state.lastLogFingerprint = fingerprint;
-    body.innerHTML = "";
+    const autoscroll = $("#terminal-autoscroll");
+    if (autoscroll) autoscroll.checked = state.autoScroll;
+    const count = state.renderedLogCount;
+    const firstKey = logs.length ? logEntryKey(logs[0]) : "";
+    const lastKey = logs.length ? logEntryKey(logs[logs.length - 1]) : "";
+    let changed = false;
+
     if (!logs.length) {
-      body.appendChild(el("div", { class: "terminal-empty", text: t("terminal_empty") }));
+      if (count !== 0 || !body.querySelector(".terminal-empty")) {
+        body.innerHTML = "";
+        body.appendChild(el("div", { class: "terminal-empty", text: t("terminal_empty") }));
+        changed = true;
+      }
+      state.renderedLogCount = 0;
+      state.renderedLogFirstKey = "";
+      state.renderedLogLastKey = "";
     } else {
-      for (const entry of logs) {
-        const type = entry.type || "info";
-        const line = el("div", { class: `log-line log-${type}` });
-        line.appendChild(el("span", { class: "log-time", text: `[${entry.timestamp || ""}]` }));
-        line.appendChild(el("span", { class: "log-text", text: entry.text || "" }));
-        body.appendChild(line);
+      const canAppend =
+        count > 0 &&
+        count <= logs.length &&
+        firstKey === state.renderedLogFirstKey &&
+        logEntryKey(logs[count - 1]) === state.renderedLogLastKey;
+      if (canAppend) {
+        if (count < logs.length) {
+          const emptyNode = body.querySelector(".terminal-empty");
+          if (emptyNode) emptyNode.remove();
+          const fragment = document.createDocumentFragment();
+          for (let i = count; i < logs.length; i += 1) fragment.appendChild(addLogLine(logs[i]));
+          body.appendChild(fragment);
+          changed = true;
+        }
+        state.renderedLogCount = logs.length;
+        state.renderedLogLastKey = lastKey;
+      } else {
+        body.innerHTML = "";
+        const fragment = document.createDocumentFragment();
+        for (const entry of logs) fragment.appendChild(addLogLine(entry));
+        body.appendChild(fragment);
+        state.renderedLogCount = logs.length;
+        state.renderedLogFirstKey = firstKey;
+        state.renderedLogLastKey = lastKey;
+        changed = true;
       }
     }
-    if (state.autoScroll) body.scrollTop = body.scrollHeight;
+    if (changed && state.autoScroll) body.scrollTop = body.scrollHeight;
     renderHeaderState();
   }
 
@@ -624,8 +816,22 @@
   function upsertDownload(data) {
     if (!data || !data.id) return;
     const index = state.downloads.findIndex((item) => item.id === data.id);
-    if (index === -1) state.downloads.push({ ...data });
-    else state.downloads[index] = { ...state.downloads[index], ...data };
+    if (index === -1) {
+      state.downloads.push({ ...data });
+    } else {
+      const previous = state.downloads[index];
+      const merged = { ...previous, ...data };
+      if (
+        previous.name === merged.name &&
+        previous.downloaded_bytes === merged.downloaded_bytes &&
+        previous.total_bytes === merged.total_bytes &&
+        previous.status === merged.status &&
+        previous.error === merged.error
+      ) {
+        return;
+      }
+      state.downloads[index] = merged;
+    }
     renderDownloads();
     if (data.status === "finished" || data.status === "error") {
       const id = data.id;
@@ -801,7 +1007,7 @@
       renderHeaderState();
       updatePluginTabLabels();
       renderMods();
-      state.lastLogFingerprint = "";
+      resetTerminalRender();
       renderTerminal();
       renderSettings();
       renderDownloads();
@@ -1793,7 +1999,7 @@
     if (refreshAfterTaskTimer) return;
     refreshAfterTaskTimer = window.setTimeout(async () => {
       refreshAfterTaskTimer = null;
-      await Promise.all([refreshMods(), refreshSettings(true)]);
+      await Promise.all([refreshMods(false), refreshSettings(true)]);
     }, 120);
   }
 
@@ -1806,7 +2012,7 @@
       if (entry.type === "clear") {
         state.logs = [];
       } else {
-        state.logs = [...state.logs, entry];
+        state.logs.push(entry);
       }
       renderTerminal();
     };
@@ -1826,8 +2032,10 @@
 
   function startHostedPolling() {
     if (!D2ML.isHosted() || state.pollingTimer) return;
+    let pollInFlight = false;
     state.pollingTimer = window.setInterval(async () => {
-      if (!window.pywebview || !window.pywebview.api) return;
+      if (pollInFlight || !window.pywebview || !window.pywebview.api) return;
+      pollInFlight = true;
       try {
         const [logs, downloads, patching] = await Promise.all([
           call("get_logs").catch(() => null),
@@ -1849,8 +2057,10 @@
         }
       } catch (_error) {
         /* backend might be shutting down */
+      } finally {
+        pollInFlight = false;
       }
-    }, 450);
+    }, 650);
   }
 
   function handlePluginMessage(event) {
@@ -1861,6 +2071,7 @@
       refreshMods();
       refreshSettings(true);
     } else if (data.type === "REFRESH_PLUGIN_TABS") {
+      state.pluginSignature = "";
       loadPluginTabs();
     } else if (data.type === "REFRESH_THEME") {
       applyTheme();

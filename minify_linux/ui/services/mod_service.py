@@ -3,6 +3,7 @@
 import base64
 import json
 import os
+import threading
 from typing import Any, Dict, List
 
 import vpk
@@ -16,8 +17,11 @@ def _safe_mod_name(mod_name: str) -> bool:
 
 
 class ModService:
-    @staticmethod
-    def get_mod_preview(mod_path: str) -> str | None:
+    _preview_cache: Dict[tuple, str] = {}
+    _preview_lock = threading.Lock()
+
+    @classmethod
+    def get_mod_preview(cls, mod_path: str) -> str | None:
         if not os.path.isdir(mod_path):
             return None
         try:
@@ -29,16 +33,31 @@ class ModService:
                 continue
             filename = entries[candidate]
             p_path = os.path.join(mod_path, filename)
+            try:
+                stat = os.stat(p_path)
+            except OSError:
+                continue
             if not os.path.isfile(p_path):
                 continue
+            cache_key = (p_path, stat.st_mtime_ns, stat.st_size)
+            with cls._preview_lock:
+                cached = cls._preview_cache.get(cache_key)
+            if cached is not None:
+                return cached
             ext = candidate.rsplit(".", 1)[-1]
             mime = "image/jpeg" if ext in ("jpg", "jpeg") else f"image/{ext}"
-            with open(p_path, "rb") as img_file:
-                encoded = base64.b64encode(img_file.read()).decode("utf-8")
-                return f"data:{mime};base64,{encoded}"
+            try:
+                with open(p_path, "rb") as img_file:
+                    encoded = base64.b64encode(img_file.read()).decode("utf-8")
+            except OSError:
+                continue
+            data_url = f"data:{mime};base64,{encoded}"
+            with cls._preview_lock:
+                cls._preview_cache[cache_key] = data_url
+            return data_url
         return None
 
-    def get_mods(self) -> List[Dict[str, Any]]:
+    def get_mods(self, include_previews: bool = True) -> List[Dict[str, Any]]:
         mods_shared.scan_mods()
         import conditions
         from patch import manifest_utils
@@ -46,6 +65,10 @@ class ModService:
         conditions.is_compiler_found()
         if not conditions.workshop_installed:
             conditions.disable_workshop_mods()
+
+        states = config.read_json_file(base.mods_config_dir)
+        if not isinstance(states, dict):
+            states = {}
 
         mods_data = []
         for mod in list(mods_shared.visually_available_mods):
@@ -60,17 +83,16 @@ class ModService:
                     display_name = str(cfg["name"])
                 if not conditions.workshop_installed and conditions.is_workshop_required_mod(mod_path, cfg):
                     untickable = True
-            preview = self.get_mod_preview(mod_path) if os.path.isdir(mod_path) else None
-            mods_data.append(
-                {
-                    "name": mod,
-                    "display_name": display_name,
-                    "enabled": not untickable and (always or mods_shared.get_state(mod)),
-                    "always": always,
-                    "untickable": untickable,
-                    "preview": preview,
-                }
-            )
+            entry: Dict[str, Any] = {
+                "name": mod,
+                "display_name": display_name,
+                "enabled": not untickable and (always or bool(states.get(mod, False))),
+                "always": always,
+                "untickable": untickable,
+            }
+            if include_previews:
+                entry["preview"] = self.get_mod_preview(mod_path) if os.path.isdir(mod_path) else None
+            mods_data.append(entry)
         return mods_data
 
     # ---- mod details -----------------------------------------------------
