@@ -20,7 +20,6 @@ def _cfg_dir():
 
 def main(release_tag=None):
     mod_dir = os.path.dirname(os.path.abspath(__file__))
-    mod_name = os.path.basename(mod_dir)
     dest_dir = _cfg_dir()
     if not dest_dir:
         log.write_warning(

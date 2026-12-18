@@ -70,8 +70,12 @@ def test_load_headless_uses_config_locale(monkeypatch):
 def test_output_formatting_localization_and_listeners(monkeypatch, capsys):
     seen = []
     received = []
-    listener = lambda text, msg_type: received.append((text, msg_type))
-    dl_listener = lambda data: seen.append(data)
+    def listener(text, msg_type):
+        received.append((text, msg_type))
+
+    def dl_listener(data):
+        seen.append(data)
+
     output.register_listener(listener)
     output.register_download_listener(dl_listener)
     try:

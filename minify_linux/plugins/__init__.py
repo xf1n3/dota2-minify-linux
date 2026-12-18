@@ -58,7 +58,6 @@ def initialize():
     builtin_ids = _register_builtin_plugins()
 
     # purge previously loaded user plugin modules so updates are picked up
-    builtin_dir = os.path.abspath(base.builtin_plugins_dir)
     for module_name in list(sys.modules):
         if not module_name.startswith("plugins."):
             continue

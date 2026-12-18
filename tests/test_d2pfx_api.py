@@ -376,7 +376,6 @@ def test_build_hook_scan_merge_maps_and_cursors(tmp_path, monkeypatch, isolated_
     monkeypatch.setattr(base, "merge_dir", str(merge_dir))
     monkeypatch.setattr(base, "build_dir", str(tmp_path / "vpk_build"))
     monkeypatch.setattr(base, "replace_dir", str(tmp_path / "vpk_replace"))
-    prefix = tmp_path / "vpk_merge"
     monkeypatch.setattr(helper_mod(), "output_path", str(out_dir))
 
     # fake dota game root for cursors

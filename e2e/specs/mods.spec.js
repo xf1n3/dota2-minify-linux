@@ -18,9 +18,9 @@ test.describe.configure({ mode: "serial" });
 test("F01 mods grid renders, searches and shows an empty state", async ({ page }) => {
   const errors = await openApp(page, app.url);
   await expect(page).toHaveTitle("dota2-minify-linux");
-  await expect(page.locator(".mod-card")).toHaveCount(32);
+  await expect(page.locator(".mod-card")).toHaveCount(33);
   await expect(page.locator("#version-chip")).toHaveText("2.0.2");
-  await expect(page.locator("#mods-meta")).toContainText("32 mods");
+  await expect(page.locator("#mods-meta")).toContainText("33 mods");
   // system mods are hidden from the grid
   await expect(page.locator('.mod-card[data-mod="#base"]')).toHaveCount(0);
 
@@ -28,7 +28,7 @@ test("F01 mods grid renders, searches and shows an empty state", async ({ page }
   await page.locator("#mod-search").fill("sprays");
   await expect(page.locator(".mod-card")).toHaveCount(1);
   await expect(modCard(page, "Remove Sprays")).toBeVisible();
-  await expect(page.locator("#mods-meta")).toContainText("32 mods");
+  await expect(page.locator("#mods-meta")).toContainText("33 mods");
 
   // no matches -> empty state with clear action
   await page.locator("#mod-search").fill("zzzz-no-such-mod");
@@ -36,14 +36,14 @@ test("F01 mods grid renders, searches and shows an empty state", async ({ page }
   await expect(page.locator("#mods-empty")).toBeVisible();
   await expect(page.locator("#mods-empty-title")).toHaveText("Nothing matches that search");
   await page.locator("#mods-empty-clear").click();
-  await expect(page.locator(".mod-card")).toHaveCount(32);
+  await expect(page.locator(".mod-card")).toHaveCount(33);
   await expect(page.locator("#mod-search")).toHaveValue("");
 
   // clear button in the search box
   await page.locator("#mod-search").fill("ambient");
   await expect(page.locator(".mod-card")).toHaveCount(1);
   await page.locator("#mod-search-clear").click();
-  await expect(page.locator(".mod-card")).toHaveCount(32);
+  await expect(page.locator(".mod-card")).toHaveCount(33);
   expect(errors).toEqual([]);
 });
 

@@ -19,7 +19,6 @@ def _zip_bytes(files, symlink_name=None):
         for name, contents in files.items():
             zipped.writestr(name, contents)
     if symlink_name:
-        archive_bytes = archive.getvalue()
         archive2 = io.BytesIO()
         with zipfile.ZipFile(archive2, "w") as zipped:
             zipped.writestr("placeholder", "x")
@@ -199,7 +198,6 @@ def test_folder_package_install_update_and_uninstall(env, monkeypatch, item_type
     item, _ = _registry_item(item_name, item_type, {}, tag="v2")
     item["releases"] = {"v2": ["2.0.2"], "v3": ["2.0.2"]}
     item["sha512"] = {"v2": _sha512(payload_v2), "v3": _sha512(payload_v3)}
-    downloads = {"v2": payload_v2, "v3": payload_v3}
     _mock_registry(monkeypatch, [item], downloads={"/v2/": payload_v2, "/v3/": payload_v3})
     key = f"{item_type}:{item_name}"
 

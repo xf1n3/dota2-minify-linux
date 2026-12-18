@@ -204,9 +204,16 @@ def test_get_prelaunch_command_priority(monkeypatch, tmp_path):
     monkeypatch.setenv("D2ML_LAUNCH_CMD", "/custom/prelaunch")
     assert steam.get_prelaunch_command() == "/custom/prelaunch"
     monkeypatch.delenv("D2ML_LAUNCH_CMD")
+    monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setattr(steam.shutil, "which", lambda name: "/usr/bin/dota2-minify-linux")
     assert steam.get_prelaunch_command() == "/usr/bin/dota2-minify-linux"
     monkeypatch.setattr(steam.shutil, "which", lambda name: None)
+    local_bin = tmp_path / ".local" / "bin" / "dota2-minify-linux"
+    local_bin.parent.mkdir(parents=True)
+    local_bin.write_text("#!/bin/sh\n", encoding="utf-8")
+    local_bin.chmod(0o755)
+    assert steam.get_prelaunch_command() == str(local_bin)
+    local_bin.unlink()
     assert steam.get_prelaunch_command() == os.path.join(os.path.dirname(base.package_dir), "dota2-minify-linux")
 
 

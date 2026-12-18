@@ -98,7 +98,7 @@ test("F06 legacy mods modal discard removes old folders", async ({ page }) => {
     await expect(modal.locator(".modal-title")).toHaveText("Import old mods", { timeout: 10000 });
     await modal.locator(".modal-foot button", { hasText: "Discard" }).click();
     await expect(page.locator(".modal-overlay")).toHaveCount(0);
-    await expect(page.locator(".mod-card")).toHaveCount(32);
+    await expect(page.locator(".mod-card")).toHaveCount(33);
     expect(fs.existsSync(path.join(app.home, "mods_old_1"))).toBe(false);
   } finally {
     await app.stop();
