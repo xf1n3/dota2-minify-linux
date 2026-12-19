@@ -233,6 +233,8 @@ def test_remove_foliage_keeps_ground_terrain_material_files(blacklist_env):
                     "materials/nature/sand001_color_psd_a55e371d.vtex_c",
                     "materials/nature/card_grass_default_001.vmat_c",
                     "materials/models/props_nature/rock_01.vmat_c",
+                    "materials/models/props_tree/tree_oak_01.vmat_c",
+                    "models/props_tree/tree_oak_01.vmdl_c",
                 ]
             )
             + "\n"
@@ -248,6 +250,8 @@ def test_remove_foliage_keeps_ground_terrain_material_files(blacklist_env):
     assert "materials/nature/sand001_color_psd_a55e371d.vtex_c" not in copied
     assert "materials/nature/card_grass_default_001.vmat_c" in copied
     assert "materials/models/props_nature/rock_01.vmat_c" in copied
+    assert "materials/models/props_tree/tree_oak_01.vmat_c" not in copied
+    assert "models/props_tree/tree_oak_01.vmdl_c" not in copied
 
 
 def test_blacklist_condition_false_skips_block(blacklist_env):

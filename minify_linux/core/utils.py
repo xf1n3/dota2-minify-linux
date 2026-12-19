@@ -330,9 +330,11 @@ _BUILTIN_MOD_UPGRADES = {
         '3290896c7c23e7c1656557ca6eda6f2466798f6823da2bb889870c1aab2b20e7',
     },
     'Remove Foliage/blacklist.txt': {
+        'b740935676161709ca98d98830232750dca1406b24b25d799a735a1f3e2e351e',
         'bbf46eb8c27ec00cd77d1df216a7b3658ea44dee984402e3e0b534099831bf56',
     },
     'Remove Foliage/notes.md': {
+        '7966fb07950815cb97dc70b745dc875f56e492ae3cf7a9e04dfb993ed6f74aa0',
         '84242e07b9f7817ff1d33d99fd228d2759e526c792ad74b76ce3a1343bd6f8df',
         'c1399b94ed0a6d203a3d5fb7f92cbc5f1d5fd4d02ceb7bffe959087fae123db5',
     },

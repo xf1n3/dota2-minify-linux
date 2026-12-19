@@ -1,10 +1,8 @@
->>materials/models/props_tree
 >>materials/models/props_nature
 >>materials/models/props_debris
 >>materials/models/props_rock
 >>materials/models/props_bones
 >>materials/models/props_wildlife
->>models/props_tree
 >>models/props_nature
 >>models/props_debris
 >>models/props_rock

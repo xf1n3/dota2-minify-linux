@@ -180,13 +180,25 @@ def test_sync_builtin_assets_upgrades_unmodified_fixed_blacklists(isolated_base)
     assert base_path.read_text(encoding="utf-8") == "custom blacklist\n"
     foliage_path = Path(base.mods_dir) / "Remove Foliage" / "blacklist.txt"
     foliage_bundled = Path(base.builtin_mods_dir) / "Remove Foliage" / "blacklist.txt"
-    old_foliage = ">>materials/nature\n" + "\n".join(
-        line for line in foliage_bundled.read_text(encoding="utf-8").splitlines() if line != ">>materials/nature"
-    ) + "\n"
+    bundled = foliage_bundled.read_text(encoding="utf-8")
+    # Reconstruct the two previously shipped blacklists: the initial one also
+    # blanked materials/nature; the previous one still blanked tree models/materials.
+    old_foliage = bundled.replace(
+        ">>materials/models/props_nature\n",
+        ">>materials/models/props_tree\n>>materials/models/props_nature\n",
+        1,
+    ).replace(
+        ">>models/props_nature\n",
+        ">>models/props_tree\n>>models/props_nature\n",
+        1,
+    )
     foliage_path.write_text(old_foliage, encoding="utf-8")
     utils.sync_builtin_assets()
-    assert ">>materials/nature\n" not in foliage_path.read_text(encoding="utf-8")
-    assert foliage_path.read_text(encoding="utf-8") == foliage_bundled.read_text(encoding="utf-8")
+    assert ">>models/props_tree\n" not in foliage_path.read_text(encoding="utf-8")
+    assert foliage_path.read_text(encoding="utf-8") == bundled
+    foliage_path.write_text(">>materials/nature\n" + old_foliage, encoding="utf-8")
+    utils.sync_builtin_assets()
+    assert foliage_path.read_text(encoding="utf-8") == bundled
 
 
 def test_shipped_asset_files():

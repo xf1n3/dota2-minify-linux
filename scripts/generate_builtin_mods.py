@@ -3501,13 +3501,11 @@ def gen_asset_mods():
             ),
             "blacklist.txt": "\n".join(
                 [
-                    ">>materials/models/props_tree",
                     ">>materials/models/props_nature",
                     ">>materials/models/props_debris",
                     ">>materials/models/props_rock",
                     ">>materials/models/props_bones",
                     ">>materials/models/props_wildlife",
-                    ">>models/props_tree",
                     ">>models/props_nature",
                     ">>models/props_debris",
                     ">>models/props_rock",
@@ -3536,18 +3534,18 @@ def gen_asset_mods():
             ),
         },
         notes=notes_md(
-            "Removes bushes, foliage, rocks, bones, debris, wildlife and other map clutter for a cleaner map and more FPS.\n\n"
-            "- Uses broad directory/regex rules for `props_nature`, `props_debris`, `props_rock`, `props_bones`, `props_wildlife`, `props_tree` and their materials.\n"
-            "- Keeps ground terrain textures in `materials/nature` intact so the default landscape does not turn black.\n"
-            "- **Remove stairs** also hides staircase props and materials.\n"
-            "- Remaps tree leaf materials so leftover trees use a simpler material.\n"
-            "- Works without Workshop Tools for blacklists; `remap.json` needs Workshop Tools.",
-            "Убирает кусты, листву, камни, кости, обломки, животных и другой декор карты для чистоты и FPS.\n\n"
-            "- Использует широкие правила для `props_nature`, `props_debris`, `props_rock`, `props_bones`, `props_wildlife`, `props_tree` и их материалов.\n"
-            "- Сохраняет наземные текстуры ландшафта в `materials/nature`, чтобы стандартная карта не чернела.\n"
-            "- **Remove stairs** также скрывает лестницы и их материалы.\n"
-            "- Переназначает материалы листвы, чтобы оставшиеся деревья использовали более простой материал.\n"
-            "- Блэклисты работают без Workshop Tools; для `remap.json` нужны Workshop Tools.",
+            "Removes bushes, rocks, bones, debris and other decorative props from the map for a cleaner view and higher FPS, while keeping trees visible.\n\n"
+            "- Hides decorative nature, rock, debris, bone and wildlife props and their materials.\n"
+            "- Trees and tree materials are kept, so tree lines and juking paths still look normal.\n"
+            "- **Remove stairs** also hides staircase props and materials (on by default).\n"
+            "- Ground and terrain textures are kept intact, so the normal map landscape still looks correct.\n"
+            "- Works without Workshop Tools.",
+            "Убирает кусты, камни, кости, обломки и другой декоративный реквизит с карты для более чистого обзора и высокого FPS, но оставляет деревья видимыми.\n\n"
+            "- Скрывает декоративные объекты природы, камней, обломков, костей и живности, а также их материалы.\n"
+            "- Деревья и их материалы сохраняются, поэтому лес и пути для обхода выглядят как обычно.\n"
+            "- **Remove stairs** дополнительно скрывает лестницы и их материалы (включено по умолчанию).\n"
+            "- Наземные и ландшафтные текстуры не затрагиваются, поэтому стандартная карта остаётся нормальной.\n"
+            "- Работает без Workshop Tools.",
         ),
     )
 
